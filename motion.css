@@ -1,182 +1,188 @@
-/* SehatSathi motion layer: a calm, breathing dawn.
-   This app serves older adults and low-vision users, so the scene is
-   deliberately gentle: slow aurora light that drifts toward the cursor,
-   soft depth on scroll, and clear feedback on every big control.
-   Nothing spins, nothing jumps. High-contrast mode turns all of it off,
-   and reduced motion stills it completely. */
+/* SehatSathi reel motion: one slow day behind the whole page. A canvas
+   dawn sky shifts with scroll, the sun can be dragged, panels are warm
+   glass rising in 3D, the voice wave dances, and every big control
+   answers touch with a ripple. Slow and soft throughout for older
+   adults. High-contrast turns it off, large-text calms it, reduced
+   motion stills it, small screens keep the sky and drop the tilt. */
 
-/* Friendly scroll progress, thick enough to see */
-.ss-progress {
-  position: fixed; top: 0; left: 0; right: 0; height: 7px; z-index: 60;
-  background: linear-gradient(90deg, var(--green), #2e8b62, #e0a83c);
-  transform-origin: 0 50%; transform: scaleX(0);
-  pointer-events: none;
+.ss-scene {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  width: 100%; height: 100%;
 }
-body.high-contrast .ss-progress { background: #ffd60a; }
-
-/* ---------- Hero: breathing aurora scene ---------- */
-.hero { position: relative; overflow: hidden; isolation: isolate; }
-.ss-aurora {
-  position: absolute; inset: -25%; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(42% 34% at 22% 18%, rgba(255, 217, 138, 0.34), transparent 70%),
-    radial-gradient(46% 40% at 82% 12%, rgba(167, 232, 189, 0.30), transparent 70%),
-    radial-gradient(55% 46% at 62% 96%, rgba(46, 139, 98, 0.55), transparent 72%),
-    radial-gradient(34% 30% at 8% 88%, rgba(255, 177, 153, 0.18), transparent 70%);
-  animation: ss-breathe 11s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-@keyframes ss-breathe {
-  from { transform: scale(1) rotate(0deg); opacity: 0.82; }
-  to   { transform: scale(1.09) rotate(2.2deg); opacity: 1; }
-}
-/* Warm light that follows the cursor slowly, like morning sun */
-.ss-sunlight {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(480px circle at var(--ss-mx, 70%) var(--ss-my, 20%),
-    rgba(255, 236, 190, 0.20), transparent 65%);
-  opacity: 0; transition: opacity 0.9s ease;
-}
-.hero.ss-pointer .ss-sunlight { opacity: 1; }
-/* Soft orbs at different depths, drifting with scroll and cursor */
-.ss-orb {
-  position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 35% 32%, rgba(255, 246, 224, 0.38), rgba(255, 217, 138, 0.07) 68%, transparent 72%);
-  filter: blur(7px); opacity: 0.75;
+.ss-word {
+  position: fixed; left: 2vw; top: 12vh; z-index: 0; pointer-events: none;
+  font-weight: 800; letter-spacing: 0.05em; line-height: 1; white-space: nowrap;
+  font-size: clamp(90px, 16vw, 240px);
+  color: transparent; -webkit-text-stroke: 1.5px rgba(11, 79, 58, 0.13);
   will-change: transform;
 }
-body.high-contrast .ss-aurora, body.high-contrast .ss-sunlight,
-body.high-contrast .ss-orb { display: none; }
-
-/* Hero content arrives in a calm stagger */
-.hero .step-label, .hero h2, .hero .today-line {
-  animation: ss-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.ss-grain {
+  position: fixed; inset: -60px; z-index: 40; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  animation: ss-grain 1.1s steps(4) infinite;
 }
-.hero h2 { animation-delay: 0.08s; }
-.hero .today-line { animation-delay: 0.18s; }
-.dash-card { animation: ss-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.dash-clock { animation-delay: 0.26s; }
-.dash-ring-card { animation-delay: 0.36s; }
-.dash-stats .stat:nth-child(1) { animation-delay: 0.46s; }
-.dash-stats .stat:nth-child(2) { animation-delay: 0.54s; }
-.dash-stats .stat:nth-child(3) { animation-delay: 0.62s; }
-.dash-stats .stat:nth-child(4) { animation-delay: 0.70s; }
-@keyframes ss-rise {
-  from { opacity: 0; transform: translateY(22px); }
-  to   { opacity: 1; transform: none; }
+@keyframes ss-grain {
+  0% { transform: translate(0, 0); } 25% { transform: translate(-18px, 12px); }
+  50% { transform: translate(14px, -16px); } 75% { transform: translate(-8px, -10px); }
+  100% { transform: translate(0, 0); }
 }
+.masthead, main { position: relative; z-index: 2; }
+.ss-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 8px; z-index: 60;
+  background: linear-gradient(90deg, #ffb35c, var(--green), var(--plum));
+  transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+  box-shadow: 0 0 12px rgba(255, 179, 92, 0.6);
+}
+.ss-hint {
+  position: fixed; right: 16px; bottom: 14px; z-index: 55; pointer-events: none;
+  font-size: 15px; font-weight: 600; color: var(--green-deep);
+  background: rgba(255, 246, 224, 0.88);
+  border: 1.5px solid rgba(11, 79, 58, 0.35); border-radius: 999px;
+  padding: 9px 16px; backdrop-filter: blur(6px);
+  animation: ss-hint-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.3s backwards,
+             ss-hint-bob 3s ease-in-out 2.4s infinite;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.ss-hint-done { opacity: 0 !important; transform: translateY(14px); animation: none; }
+@keyframes ss-hint-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ss-hint-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
-/* Dashboard cards: gentle lift and a soft travelling sheen, no sharp tilt */
-.dash-card { position: relative; will-change: transform; transition: box-shadow 0.45s ease, border-color 0.45s ease; }
+/* Warm glass so the day lives through the panels. */
+.masthead {
+  background: rgba(255, 248, 232, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+.panel:not(.hero) {
+  background: rgba(255, 253, 248, 0.88) !important;
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+/* Hero stays deep green glass: cream elder text must never wash out. */
+.hero {
+  background: linear-gradient(160deg, rgba(7,64,47,0.94), rgba(11,79,58,0.90) 55%, rgba(16,94,66,0.92)) !important;
+  backdrop-filter: blur(8px) saturate(1.1);
+}
+.dash-card {
+  background: rgba(255, 253, 248, 0.10) !important;
+  border: 2px solid rgba(255, 246, 224, 0.38);
+  position: relative; transform-style: preserve-3d; will-change: transform;
+}
+.dash-card:hover { border-color: rgba(255, 246, 224, 0.95); }
 .dash-card::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit;
-  pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
-  background: radial-gradient(320px circle at var(--ss-cx, 50%) var(--ss-cy, 50%),
-    rgba(255, 246, 224, 0.16), transparent 68%);
+  pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background: radial-gradient(320px circle at var(--cx, 50%) var(--cy, 50%),
+    rgba(255, 179, 92, 0.22), transparent 65%);
 }
-.dash-card:hover { border-color: rgba(255, 246, 224, 0.9); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.26); }
 .dash-card:hover::after { opacity: 1; }
-body.high-contrast .dash-card::after { display: none; }
-body.high-contrast .dash-card:hover { box-shadow: none; }
+.dash-card:hover { box-shadow: 0 24px 48px rgba(90, 60, 20, 0.18); }
 
-/* The dose ring breathes a halo so the eye finds it first */
-.ring-wrap::before {
-  content: ""; position: absolute; inset: -14px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 217, 138, 0.30), transparent 68%);
-  animation: ss-halo 4.6s ease-in-out infinite;
-  pointer-events: none;
+/* Panels rise and settle in 3D as the day scrolls. */
+.ss-scene-panel {
+  opacity: 0;
+  transform: perspective(1400px) rotateX(5deg)
+    rotateY(calc(var(--scene-dir, 1) * 2.5deg))
+    translateY(52px) scale(0.98);
+  transform-origin: 50% 0;
+  transition: opacity 0.9s ease, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
-@keyframes ss-halo {
-  0%, 100% { transform: scale(0.94); opacity: 0.65; }
-  50% { transform: scale(1.06); opacity: 1; }
+.ss-scene-panel.ss-in { opacity: 1; transform: none; }
+.brand h1 {
+  background: linear-gradient(100deg, var(--green-deep) 30%, #c47b1e 52%, var(--green-deep) 74%);
+  background-size: 220% 100%; background-position: 120% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: ss-title-shine 8s ease-in-out 1.4s infinite;
 }
-body.high-contrast .ring-wrap::before { display: none; }
-
-/* Clock gives a soft pulse when the minute turns */
-.dash-clock-time { display: inline-block; }
-.dash-clock-time.ss-tick { animation: ss-tick 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes ss-tick {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.045); }
+@keyframes ss-title-shine {
+  0%, 55%, 100% { background-position: 120% 0; }
+  80% { background-position: -20% 0; }
+}
+.brand-mark { transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.brand:hover .brand-mark { transform: rotate(-6deg) scale(1.07); }
+.pulse-run { animation: ss-pulse-run 2.6s linear infinite; }
+@keyframes ss-pulse-run {
+  from { stroke-dashoffset: 320; } to { stroke-dashoffset: -320; }
+}
+.ring-wrap { animation: ss-breathe 4.2s ease-in-out infinite; }
+@keyframes ss-breathe {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(11, 79, 58, 0)); }
+  50% { transform: scale(1.025); filter: drop-shadow(0 0 14px rgba(11, 79, 58, 0.35)); }
+}
+.voice-wave span { animation: ss-wave 1.5s ease-in-out infinite; transform-origin: 50% 100%; }
+.voice-wave span:nth-child(2) { animation-delay: 0.12s; }
+.voice-wave span:nth-child(3) { animation-delay: 0.24s; }
+.voice-wave span:nth-child(4) { animation-delay: 0.36s; }
+.voice-wave span:nth-child(5) { animation-delay: 0.48s; }
+.voice-wave span:nth-child(6) { animation-delay: 0.6s; }
+.voice-wave span:nth-child(7) { animation-delay: 0.72s; }
+@keyframes ss-wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1.25); }
+}
+.step-nav a {
+  position: relative;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.step-nav a.ss-active {
+  background: var(--green); color: #fff6e0; transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 10px 22px rgba(11, 79, 58, 0.3);
+}
+.dose-timeline { position: relative; }
+.ss-thread {
+  position: absolute; left: 11px; top: 6px; bottom: 6px; width: 4px;
+  border-radius: 4px; background: linear-gradient(180deg, #ffb35c, var(--green));
+  transform-origin: 50% 0; transform: scaleY(0);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 10px rgba(255, 179, 92, 0.55); pointer-events: none;
+}
+.big { position: relative; overflow: hidden; will-change: transform; }
+.big:active { transform: scale(0.97); }
+.ss-btn-ripple {
+  position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(255, 246, 224, 0.55); pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: ss-ripple 0.85s ease-out forwards;
+}
+@keyframes ss-ripple {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  to { transform: translate(-50%, -50%) scale(26); opacity: 0; }
+}
+.ss-pop { display: inline-block; animation: ss-pop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1); }
+@keyframes ss-pop {
+  0% { transform: scale(1); } 35% { transform: scale(1.16); }
   100% { transform: scale(1); }
 }
+.stat-bar span { transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.week-chart > * { transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.week-chart > *:hover { transform: scaleY(1.06); transform-origin: 50% 100%; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-/* Dose timeline: a growing thread connects the day */
-.dose-timeline { position: relative; }
-.dose-timeline::before {
-  content: ""; position: absolute; left: 34px; top: 8px; bottom: 8px; width: 4px;
-  border-radius: 4px; background: rgba(255, 246, 224, 0.30);
-  transform-origin: 50% 0; transform: scaleY(0);
-  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+/* High contrast: the scene leaves, clarity stays. */
+body.high-contrast .ss-scene, body.high-contrast .ss-word,
+body.high-contrast .ss-grain, body.high-contrast .ss-hint,
+body.high-contrast .ss-progress { display: none; }
+body.high-contrast .masthead, body.high-contrast .panel,
+body.high-contrast .dash-card {
+  background: #000 !important; backdrop-filter: none;
 }
-.dose-timeline.ss-thread-in::before { transform: scaleY(1); }
-.dose-timeline li { transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease; }
-.dose-timeline li:hover { transform: translateX(6px); border-color: rgba(255, 246, 224, 0.9); }
-body.high-contrast .dose-timeline::before { background: #ffd60a; }
-
-/* Hear-my-day: a slow breathing ring invites the press */
-button.hear { position: relative; }
-button.hear::before {
-  content: ""; position: absolute; inset: -7px; border-radius: 24px;
-  border: 4px solid rgba(255, 217, 138, 0.0); pointer-events: none;
-  animation: ss-invite 3.4s ease-in-out infinite;
+body.high-contrast .brand h1 {
+  color: #fff; background: none;
+  -webkit-background-clip: initial; background-clip: initial; animation: none;
 }
-@keyframes ss-invite {
-  0%, 100% { border-color: rgba(255, 217, 138, 0); transform: scale(0.995); }
-  50% { border-color: rgba(255, 217, 138, 0.75); transform: scale(1.012); }
-}
-body.high-contrast button.hear::before { display: none; }
-button.big { will-change: transform; }
-
-/* Step navigation: current step is unmistakable */
-.step-nav a { position: relative; overflow: hidden; }
-.step-nav a::after {
-  content: ""; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 6px;
-  border-radius: 6px; background: var(--green);
-  transform: scaleX(0); transform-origin: 0 50%;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.step-nav a.ss-active { background: var(--ok-bg); border-color: var(--green); }
-.step-nav a.ss-active::after { transform: scaleX(1); }
-body.high-contrast .step-nav a.ss-active { background: #000; border-color: #ffd60a; }
-body.high-contrast .step-nav a::after { background: #ffd60a; }
-
-/* Panels: the coloured spine grows as each step arrives */
-.panel { position: relative; }
-.panel .step-label {
-  display: inline-block; padding: 4px 14px; border-radius: 999px;
-  background: var(--ok-bg); border: 2px solid var(--green); color: var(--green-deep);
-}
-.hero .step-label { background: rgba(255, 253, 248, 0.14); border-color: rgba(255, 246, 224, 0.7); color: var(--cream); }
-body.high-contrast .panel .step-label { background: #000; border-color: #ffd60a; color: #ffd60a; }
-.panel.ss-arrived { animation: ss-panel-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-@keyframes ss-panel-in {
-  from { opacity: 0; transform: translateY(30px) scale(0.992); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* Brand mark heartbeat glow */
-.brand-mark { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.brand:hover .brand-mark { transform: scale(1.06) rotate(-3deg); }
-.trust-bar span, .trust-bar a { transition: transform 0.3s ease, background 0.3s ease; }
-.trust-bar span:hover, .trust-bar a:hover { transform: translateY(-3px); }
-
-:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+body.high-contrast .ss-scene-panel { opacity: 1; transform: none; transition: none; }
+body.large-text .ss-word { display: none; }
 
 @media (max-width: 760px) {
-  .ss-orb { display: none; }
-  .dose-timeline::before { left: 34px; }
+  .ss-hint { display: none; }
+  .ss-word { font-size: 26vw; top: 8vh; }
+  .ss-scene-panel { transform: translateY(34px) scale(0.99); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ss-progress { display: none; }
-  .ss-aurora, .ring-wrap::before, button.hear::before { animation: none; }
-  .ss-sunlight, .ss-orb { display: none; }
-  .hero .step-label, .hero h2, .hero .today-line, .dash-card,
-  .panel.ss-arrived, .dash-clock-time.ss-tick { animation: none; }
-  .dose-timeline::before { transition: none; transform: scaleY(1); }
-  .dose-timeline li, .dash-card, .step-nav a::after, .brand-mark,
-  .trust-bar span, .trust-bar a { transition: none; }
-  .dose-timeline li:hover, .trust-bar span:hover, .trust-bar a:hover { transform: none; }
+  .ss-grain, .ss-progress, .ss-hint, .ss-word { display: none; }
+  .brand h1 { color: var(--green-deep); background: none;
+    -webkit-background-clip: initial; background-clip: initial; animation: none; }
+  .ss-scene-panel { opacity: 1; transform: none; transition: none; }
+  .pulse-run, .ring-wrap, .voice-wave span { animation: none; }
+  .dash-card::after { display: none; }
+  .step-nav a, .brand-mark, .ss-thread { transition: none; }
 }
-
-.ring-big, .stat-big { display: inline-block; }

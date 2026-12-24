@@ -54,14 +54,17 @@ panel and its delete-everything button.
 ## Motion design
 
 Motion here is calm on purpose, because the users are older adults and people
-with low vision. The Today panel holds a slow breathing aurora dawn whose warm
-light drifts toward the cursor, soft orbs sit at different depths on scroll, a
-thread grows down the dose timeline, the dose ring breathes a halo, the clock
-pulses softly when the minute turns, and the step navigation always shows
-where you are. It lives in a separate decorative layer (`motion.css` /
-`motion.js`) that never touches app state. High-contrast mode turns it off
-entirely, large-text mode halves the movement, and `prefers-reduced-motion`
-stills it completely.
+with low vision, but the whole page still lives inside one slow day. A canvas
+dawn behind every panel shifts from sunrise peach through midday cream to
+evening plum as you scroll; the sun drifts toward the cursor and can be
+dragged across the sky, pollen motes and soft pill shapes float at depth, and
+a living pulse waveform along the bottom beats stronger as the cursor nears
+it. Tapping sends a gentle ripple through the scene, panels rise in 3D as
+warm glass, dose cards tilt softly, the big voice actions lean magnetically
+and ripple when pressed, and a thread grows down the dose timeline. It lives
+in a separate decorative layer (`motion.css` / `motion.js`) that never touches
+app state. High-contrast mode turns it off entirely, large-text mode calms it,
+and `prefers-reduced-motion` stills it completely.
 
 ## Privacy
 
