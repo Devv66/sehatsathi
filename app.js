@@ -59,7 +59,10 @@
   var els = {};
   ["todayLine", "voiceStatus", "medicineList", "appointmentList", "noteList",
    "medicineError", "appointmentError", "safetyBox", "summaryPreview",
-   "summaryStatus", "keyStatus", "noteText", "dictateBtn"].forEach(function (id) {
+   "summaryStatus", "keyStatus", "noteText", "dictateBtn",
+   "dashClock", "dashDate", "ringFg", "ringBig", "ringSmall", "ringText",
+   "statTaken", "statTakenBar", "statNextAppt", "statNotes", "statSafety",
+   "doseTimeline", "voiceWave"].forEach(function (id) {
     els[id] = document.getElementById(id);
   });
 
@@ -67,6 +70,10 @@
     return String(text).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  function setWave(on) {
+    if (els.voiceWave) els.voiceWave.className = "voice-wave" + (on ? " on" : "");
   }
 
   /* ---------- Voice out: ElevenLabs if the user gave a key, else device voice ---------- */
@@ -80,6 +87,10 @@
     window.speechSynthesis.cancel();
     var utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.92;
+    utterance.onstart = function () { setWave(true); };
+    utterance.onend = function () { setWave(false); };
+    utterance.onerror = function () { setWave(false); };
+    setWave(true);
     window.speechSynthesis.speak(utterance);
     els.voiceStatus.textContent = statusText || "Speaking with the device voice.";
   }
@@ -99,6 +110,8 @@
     }).then(function (blob) {
       if (currentAudio) { currentAudio.pause(); }
       currentAudio = new Audio(URL.createObjectURL(blob));
+      currentAudio.onended = function () { setWave(false); };
+      setWave(true);
       currentAudio.play();
     }).catch(function () {
       speakWithDevice(text,
@@ -109,6 +122,7 @@
   function stopSpeaking() {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    setWave(false);
     els.voiceStatus.textContent = "Speaking stopped.";
   }
 
@@ -162,7 +176,138 @@
     }
 
     els.summaryPreview.textContent = L.doctorSummary(ls);
+    renderDayBoard();
+    renderDashboard();
   }
+
+
+  /* ---------- Day board: live clock, progress and 7-day marks ---------- */
+  var weekSignature = "";
+  function minutesOf(time) {
+    var parts = String(time || "0:0").split(":");
+    return Number(parts[0]) * 60 + Number(parts[1] || 0);
+  }
+  function renderDayBoard() {
+    if (!document.getElementById("weekChart")) return;
+    var now = new Date();
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+        "-" + String(d.getDate()).padStart(2, "0");
+      days.push({
+        label: d.toLocaleDateString("en-GB", { weekday: "short" }),
+        count: (state.takenByDate[key] || []).length,
+        today: i === 0
+      });
+    }
+    var signature = days.map(function (d) { return d.count; }).join(",");
+    if (signature !== weekSignature) {
+      weekSignature = signature;
+      var max = Math.max.apply(null, days.map(function (d) { return d.count; }).concat([1]));
+      document.getElementById("weekChart").innerHTML = days.map(function (d) {
+        return '<div class="week-col' + (d.today ? " is-today" : "") + '">' +
+          '<span class="week-count">' + d.count + "</span>" +
+          '<span class="week-bar-wrap"><span class="week-bar" style="height:' +
+          Math.max(6, Math.round(d.count / max * 100)) + '%"></span></span>' +
+          '<span class="week-day">' + (d.today ? "Today" : d.label) + "</span></div>";
+      }).join("");
+    }
+  }
+
+
+  /* ---------- Care dashboard: live clock, next-dose ring, stats, timeline ---------- */
+  var RING_C = 364.4;
+  function renderDashboard() {
+    if (!els.dashClock) return;
+    var nowDate = new Date();
+    els.dashClock.textContent =
+      String(nowDate.getHours()).padStart(2, "0") + ":" +
+      String(nowDate.getMinutes()).padStart(2, "0");
+    els.dashDate.textContent = nowDate.toLocaleDateString(undefined,
+      { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+    var now = nowTimeString();
+    var taken = takenIds();
+    var meds = L.sortMedicines(state.medicines);
+    var takenCount = meds.filter(function (m) { return taken.indexOf(m.id) !== -1; }).length;
+    els.statTaken.textContent = takenCount + " of " + meds.length;
+    els.statTakenBar.style.width = meds.length
+      ? Math.round((takenCount / meds.length) * 100) + "%" : "0%";
+    els.statNotes.textContent = String(state.notes.length);
+    els.statSafety.textContent = state.notes.some(function (n) { return n.level === "emergency"; })
+      ? "Emergency note saved. Get human help."
+      : "On, on this device";
+
+    var upcoming = L.sortAppointments(state.appointments).filter(function (x) {
+      return x.date >= todayString();
+    });
+    els.statNextAppt.textContent = upcoming.length
+      ? upcoming[0].title + " - " + upcoming[0].date +
+        (upcoming[0].time ? " at " + upcoming[0].time : "")
+      : "None coming up";
+
+    var waiting = meds.filter(function (m) { return taken.indexOf(m.id) === -1; });
+    if (!meds.length) {
+      els.ringBig.textContent = "--";
+      els.ringSmall.textContent = "next dose";
+      els.ringText.textContent = "No medicines yet. Add one in Step 2.";
+      els.ringFg.style.strokeDashoffset = String(RING_C);
+      els.ringFg.setAttribute("class", "ring-fg");
+    } else if (!waiting.length) {
+      els.ringBig.textContent = "Done";
+      els.ringSmall.textContent = "all doses taken";
+      els.ringText.textContent = "Every medicine for today is marked taken. Well done.";
+      els.ringFg.style.strokeDashoffset = "0";
+      els.ringFg.setAttribute("class", "ring-fg done");
+    } else {
+      var next = waiting[0];
+      var diff = minutesOf(next.time) - minutesOf(now);
+      var status = L.medicineStatus(next, now, false);
+      if (diff < 0 || status === "overdue") {
+        els.ringBig.textContent = Math.abs(diff) + " min";
+        els.ringSmall.textContent = "overdue";
+        els.ringText.textContent = next.name + " was due at " + next.time +
+          (next.dose ? ", " + next.dose : "") + ".";
+        els.ringFg.style.strokeDashoffset = "0";
+        els.ringFg.setAttribute("class", "ring-fg overdue");
+      } else if (diff === 0 || status === "due") {
+        els.ringBig.textContent = "Now";
+        els.ringSmall.textContent = "dose time";
+        els.ringText.textContent = next.name + " is due now" +
+          (next.dose ? ", " + next.dose : "") + ".";
+        els.ringFg.style.strokeDashoffset = "0";
+        els.ringFg.setAttribute("class", "ring-fg overdue");
+      } else {
+        els.ringBig.textContent = diff >= 60
+          ? Math.floor(diff / 60) + "h " + (diff % 60) + "m"
+          : diff + " min";
+        els.ringSmall.textContent = "until next dose";
+        els.ringText.textContent = next.name + " at " + next.time +
+          (next.dose ? ", " + next.dose : "") + ".";
+        var fraction = Math.max(0, Math.min(1, 1 - diff / 720));
+        els.ringFg.style.strokeDashoffset = String(RING_C * (1 - fraction));
+        els.ringFg.setAttribute("class", "ring-fg");
+      }
+    }
+
+    if (!meds.length) {
+      els.doseTimeline.innerHTML =
+        '<li class="dose-empty">No doses today yet. Your medicines will appear here as a timeline.</li>';
+    } else {
+      els.doseTimeline.innerHTML = meds.map(function (m) {
+        var st = L.medicineStatus(m, now, taken.indexOf(m.id) !== -1);
+        var word = { taken: "Taken", due: "Due now", overdue: "Overdue", upcoming: "Later" }[st];
+        return '<li class="dose-' + st + '"><span class="dose-dot" aria-hidden="true"></span>' +
+          '<span class="dose-time">' + esc(m.time) + "</span>" +
+          '<span class="dose-name">' + esc(m.name) +
+          (m.dose ? " - " + esc(m.dose) : "") + "</span>" +
+          '<span class="dose-state">' + word + "</span></li>";
+      }).join("");
+    }
+  }
+  // One-second tick updates only dashboard text, never focus or inputs.
+  setInterval(renderDashboard, 1000);
 
   /* ---------- Forms ---------- */
   document.getElementById("medicineForm").addEventListener("submit", function (event) {
@@ -454,6 +599,21 @@
     if (L.spokenSummary(logicState(), now) !== els.todayLine.textContent) render();
   }
   setInterval(checkDue, 60000);
+  setInterval(renderDayBoard, 20000);
+
+  if ("IntersectionObserver" in window) {
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("reveal");
+          revealer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".panel").forEach(function (panel) {
+      revealer.observe(panel);
+    });
+  }
 
   document.getElementById("apptDate").value = todayString();
   applyPrefs();

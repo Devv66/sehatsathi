@@ -31,6 +31,16 @@ SehatSathi keeps the whole workflow on one page with very large buttons:
    medicines, taken marks, appointments and notes that can be copied or
    downloaded.
 
+The Today panel is a live care dashboard, built for this project alone:
+a real-time clock with an animated pulse line, a next-dose countdown ring
+that turns to an overdue alarm state, taken-today progress, next
+appointment, feeling-note count and safety-check status tiles, an animated
+timeline of today's doses, a speaking waveform while the voice talks, and
+a last-7-days chart of recorded taken marks (labelled honestly as recorded
+presses, not proof a medicine was swallowed). Motion respects
+prefers-reduced-motion, and every dashboard number is computed on the
+device from the same local data - nothing is sent anywhere.
+
 Accessibility controls: bigger text and high contrast toggles that stay
 saved on the device, very large type (21 px base, 27 px in bigger-text
 mode), large touch targets (minimum 68 px, main actions 88 px, the

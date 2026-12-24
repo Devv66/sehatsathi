@@ -49,6 +49,58 @@
     <p class="step-label">Step 1</p>
     <h2 id="todayHeading">Today</h2>
     <p id="todayLine" class="today-line">Loading your day.</p>
+
+    <div class="dash" aria-label="Today at a glance">
+      <div class="dash-card dash-clock">
+        <p class="dash-label">Right now</p>
+        <p class="dash-clock-time" id="dashClock">--:--</p>
+        <p class="dash-clock-date" id="dashDate">Today</p>
+        <svg class="pulse-line" viewBox="0 0 320 48" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+          <polyline class="pulse-base" points="0,24 70,24 86,24 96,8 110,42 120,24 180,24 196,24 206,8 220,42 230,24 320,24"></polyline>
+          <polyline class="pulse-run" points="0,24 70,24 86,24 96,8 110,42 120,24 180,24 196,24 206,8 220,42 230,24 320,24"></polyline>
+        </svg>
+      </div>
+
+      <div class="dash-card dash-ring-card">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
+            <circle class="ring-track" cx="70" cy="70" r="58"></circle>
+            <circle class="ring-fg" id="ringFg" cx="70" cy="70" r="58"></circle>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-big" id="ringBig">--</span>
+            <span class="ring-small" id="ringSmall">next dose</span>
+          </div>
+        </div>
+        <p class="dash-ring-text" id="ringText">No medicines yet.</p>
+      </div>
+
+      <div class="dash-stats">
+        <div class="dash-card stat">
+          <p class="dash-label">Taken today</p>
+          <p class="stat-big" id="statTaken">0 of 0</p>
+          <div class="stat-bar" aria-hidden="true"><span id="statTakenBar"></span></div>
+        </div>
+        <div class="dash-card stat">
+          <p class="dash-label">Next appointment</p>
+          <p class="stat-big stat-text" id="statNextAppt">None</p>
+        </div>
+        <div class="dash-card stat">
+          <p class="dash-label">Feeling notes</p>
+          <p class="stat-big" id="statNotes">0</p>
+        </div>
+        <div class="dash-card stat">
+          <p class="dash-label">Safety check</p>
+          <p class="stat-big stat-text" id="statSafety">On, on this device</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-wrap">
+      <p class="dash-label timeline-label">Today's doses</p>
+      <ol class="dose-timeline" id="doseTimeline"></ol>
+    </div>
+
     <div class="big-actions">
       <button id="speakDayBtn" type="button" class="primary big hear">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -57,6 +109,15 @@
       <button id="stopSpeakBtn" type="button" class="big">Stop speaking</button>
     </div>
     <p id="voiceStatus" class="status" role="status" aria-live="polite"></p>
+    <div class="voice-wave" id="voiceWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <div class="day-board" aria-label="Taken marks, last seven days">
+      <p class="week-title">Taken marks you recorded, last 7 days</p>
+      <div class="week-chart" id="weekChart" role="img"
+           aria-label="Bar chart of taken marks recorded each of the last seven days"></div>
+      <p class="week-note">These bars count the Mark taken presses saved on this device.
+        They show what was recorded here, not proof a medicine was swallowed.</p>
+    </div>
 
     <div class="family-box">
       <h3>Call family</h3>
