@@ -286,3 +286,36 @@ footer {
   html { scroll-behavior: auto; }
   button:active { transform: none; }
 }
+
+/* Premium finish, still elder-first: depth and warmth, never smaller type. */
+body {
+  background:
+    radial-gradient(1100px 520px at 85% -120px, #f3e2bd 0, rgba(243,226,189,0) 60%),
+    radial-gradient(900px 480px at -160px 340px, #e6efe0 0, rgba(230,239,224,0) 55%),
+    var(--bg);
+}
+body.high-contrast { background: #000; }
+.masthead { box-shadow: 0 10px 34px rgba(60, 42, 12, 0.10); }
+.brand-mark { filter: drop-shadow(0 8px 14px rgba(8, 60, 44, 0.28)); }
+.panel {
+  box-shadow: 0 18px 40px rgba(60, 42, 12, 0.10), 0 3px 10px rgba(60, 42, 12, 0.06);
+}
+.hero {
+  background:
+    radial-gradient(640px 340px at 92% -60px, rgba(255, 214, 130, 0.34) 0, rgba(255,214,130,0) 62%),
+    radial-gradient(520px 300px at -80px 115%, rgba(120, 200, 160, 0.28) 0, rgba(120,200,160,0) 60%),
+    linear-gradient(145deg, #0e5c44 0%, var(--green) 46%, var(--green-deep) 100%);
+  box-shadow: 0 26px 54px rgba(8, 60, 44, 0.34), 0 4px 14px rgba(8, 60, 44, 0.22);
+}
+body.high-contrast .hero { background: #000; box-shadow: none; }
+button { box-shadow: 0 4px 0 rgba(33, 26, 18, 0.16); transition: transform 120ms ease, box-shadow 120ms ease; }
+button:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(33, 26, 18, 0.16); }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(33, 26, 18, 0.16); }
+body.high-contrast button { box-shadow: none; }
+.step-nav a { box-shadow: 0 4px 0 rgba(33, 26, 18, 0.12); }
+.item-list li { box-shadow: 0 8px 20px rgba(60, 42, 12, 0.07); }
+.trust-grid div { box-shadow: inset 0 4px 0 var(--green); }
+body.high-contrast .trust-grid div { box-shadow: inset 0 4px 0 #ffd60a; }
+@media (prefers-reduced-motion: reduce) {
+  button, button:hover { transition: none; transform: none; }
+}
