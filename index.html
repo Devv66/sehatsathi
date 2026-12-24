@@ -5,41 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SehatSathi - Voice Medicine and Appointment Assistant</title>
 <meta name="description" content="A voice-first medicine reminder, appointment reminder and symptom note assistant for older adults and people with low vision. Works on the device, no account needed.">
-<meta name="theme-color" content="#14532d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2314532d'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b4f3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4f3a'/%3E%3Cpolyline points='8,34 22,34 28,18 38,48 44,34 56,34' fill='none' stroke='%23fff3d6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div>
-    <h1>SehatSathi</h1>
-    <p class="tagline">Medicine, appointments and symptom notes, by voice.</p>
+<a class="skip-link" href="#today">Skip to today</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <rect width="64" height="64" rx="14"></rect>
+        <polyline points="8,34 22,34 28,18 38,48 44,34 56,34" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+      <div>
+        <h1>SehatSathi</h1>
+        <p class="tagline">Your health companion. Medicine, appointments and symptom notes, by voice.</p>
+      </div>
+    </div>
+    <div class="top-actions" aria-label="Reading settings">
+      <button id="textSizeBtn" type="button" aria-pressed="false">Bigger text</button>
+      <button id="contrastBtn" type="button" aria-pressed="false">High contrast</button>
+    </div>
   </div>
-  <div class="top-actions">
-    <button id="textSizeBtn" type="button" aria-pressed="false">Bigger text</button>
-    <button id="contrastBtn" type="button" aria-pressed="false">High contrast</button>
+  <nav class="step-nav" aria-label="Go to a section">
+    <a href="#today">1. Today</a>
+    <a href="#medicines">2. Medicines</a>
+    <a href="#appointments">3. Appointments</a>
+    <a href="#notes">4. How I feel</a>
+    <a href="#summary">5. Summary</a>
+  </nav>
+  <div class="trust-bar" aria-label="Privacy and safety">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Data stays on this device</span>
+    <span>No account, no password</span>
+    <span>Reminder only, never a diagnosis</span>
+    <a href="#privacy">Privacy and delete controls</a>
   </div>
 </header>
 
 <main>
-  <section class="panel hero" aria-labelledby="todayHeading">
+  <section class="panel hero" id="today" aria-labelledby="todayHeading">
+    <p class="step-label">Step 1</p>
     <h2 id="todayHeading">Today</h2>
     <p id="todayLine" class="today-line">Loading your day.</p>
     <div class="big-actions">
-      <button id="speakDayBtn" type="button" class="primary big">Hear my day</button>
+      <button id="speakDayBtn" type="button" class="primary big hear">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Hear my day
+      </button>
       <button id="stopSpeakBtn" type="button" class="big">Stop speaking</button>
     </div>
     <p id="voiceStatus" class="status" role="status" aria-live="polite"></p>
-    <label for="familyNumber">Family phone number (for the call button)</label>
-    <input id="familyNumber" type="tel" autocomplete="tel" placeholder="For example: 0300 1234567">
-    <div class="big-actions">
-      <button id="saveFamilyBtn" type="button" class="big">Save family number</button>
-      <button id="callFamilyBtn" type="button" class="primary big">Call family</button>
+
+    <div class="family-box">
+      <h3>Call family</h3>
+      <label for="familyNumber">Family phone number (for the call button)</label>
+      <input id="familyNumber" type="tel" autocomplete="tel" placeholder="For example: 0300 1234567">
+      <div class="big-actions">
+        <button id="saveFamilyBtn" type="button" class="big">Save family number</button>
+        <button id="callFamilyBtn" type="button" class="call big">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.9 5.9l1.5-2L21 14.4v3A2.6 2.6 0 0 1 18.2 20 16.5 16.5 0 0 1 4 5.8 2.6 2.6 0 0 1 6.6 3z" fill="currentColor"/></svg>
+          Call family
+        </button>
+      </div>
+      <p id="familyStatus" class="status" role="status" aria-live="polite"></p>
     </div>
-    <p id="familyStatus" class="status" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="panel" aria-labelledby="medicineHeading">
+  <section class="panel tone-medicine" id="medicines" aria-labelledby="medicineHeading">
+    <p class="step-label">Step 2</p>
     <h2 id="medicineHeading">Medicines</h2>
     <form id="medicineForm">
       <label for="medName">Medicine name</label>
@@ -54,7 +89,8 @@
     <ul id="medicineList" class="item-list"></ul>
   </section>
 
-  <section class="panel" aria-labelledby="appointmentHeading">
+  <section class="panel tone-appointment" id="appointments" aria-labelledby="appointmentHeading">
+    <p class="step-label">Step 3</p>
     <h2 id="appointmentHeading">Appointments</h2>
     <form id="appointmentForm">
       <label for="apptTitle">Appointment</label>
@@ -69,21 +105,26 @@
     <ul id="appointmentList" class="item-list"></ul>
   </section>
 
-  <section class="panel" aria-labelledby="noteHeading">
+  <section class="panel tone-note" id="notes" aria-labelledby="noteHeading">
+    <p class="step-label">Step 4</p>
     <h2 id="noteHeading">How do you feel?</h2>
     <p class="hint">Speak or type in your own words. The note is saved on this device only.
       A fixed safety check looks for emergency words. It does not diagnose illness.</p>
     <label for="noteText">Symptom note</label>
     <textarea id="noteText" rows="4" placeholder="For example: headache since morning, took rest"></textarea>
     <div class="big-actions">
-      <button id="dictateBtn" type="button" class="big">Speak note</button>
+      <button id="dictateBtn" type="button" class="big">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Speak note
+      </button>
       <button id="saveNoteBtn" type="button" class="primary big">Save note</button>
     </div>
     <div id="safetyBox" class="safety" role="alert" hidden></div>
     <ul id="noteList" class="item-list"></ul>
   </section>
 
-  <section class="panel" aria-labelledby="summaryHeading">
+  <section class="panel tone-summary" id="summary" aria-labelledby="summaryHeading">
+    <p class="step-label">Step 5</p>
     <h2 id="summaryHeading">Summary for family or doctor</h2>
     <p class="hint">A plain summary of medicines, appointments and notes. Copy it or download it. Nothing is sent anywhere by this app.</p>
     <div class="big-actions">
@@ -94,12 +135,12 @@
     <pre id="summaryPreview" class="summary-preview" tabindex="0"></pre>
   </section>
 
-  <section class="panel" aria-labelledby="voiceHeading">
+  <section class="panel tone-voice" aria-labelledby="voiceHeading">
     <h2 id="voiceHeading">Voice settings</h2>
     <p class="hint">By default the app speaks with your device voice, which needs no account and no internet.
       If you have your own ElevenLabs API key, you can paste it here for a clearer voice.
       The key is stored only in this browser on this device and is sent only to ElevenLabs when speaking.
-      Without a key, the device voice is used.</p>
+      Without a key, the device voice is used. This optional voice path has not been live-tested with a real key.</p>
     <label for="elevenKey">ElevenLabs API key (optional)</label>
     <input id="elevenKey" type="password" autocomplete="off" placeholder="Leave empty to use device voice">
     <div class="big-actions">
@@ -110,16 +151,23 @@
     <p id="keyStatus" class="status" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="panel notice" aria-labelledby="limitsHeading">
-    <h2 id="limitsHeading">Important limits</h2>
+  <section class="panel notice" id="privacy" aria-labelledby="limitsHeading">
+    <h2 id="limitsHeading">Privacy, safety and your control</h2>
+    <div class="trust-grid">
+      <div><strong>On this device only</strong><p>Medicines, notes and the family number are stored in this browser. This app sends them nowhere.</p></div>
+      <div><strong>You can delete everything</strong><p>One button below removes medicines, appointments, notes, the family number, any voice key and reading settings.</p></div>
+      <div><strong>Never a diagnosis</strong><p>The safety check is a fixed word list that tells you to get human help. It does not diagnose illness.</p></div>
+    </div>
     <ul>
       <li>This app is a reminder and note tool. It does not diagnose illness and does not replace a doctor.</li>
       <li>If you feel very unwell, call your local emergency number or go to the nearest hospital. Do not wait for this app.</li>
       <li>Reminders speak only while this page is open. Keep the page open, or check it at medicine times.</li>
       <li>Your data stays in this browser on this device. Clearing browser data deletes it, so download the summary to keep a copy.</li>
     </ul>
-    <button id="loadSampleBtn" type="button">Load sample data for a demo</button>
-    <button id="clearAllBtn" type="button">Delete all my data</button>
+    <div class="big-actions">
+      <button id="loadSampleBtn" type="button" class="big">Load sample data for a demo</button>
+      <button id="clearAllBtn" type="button" class="danger big">Delete all my data</button>
+    </div>
   </section>
 </main>
 

@@ -32,9 +32,14 @@ SehatSathi keeps the whole workflow on one page with very large buttons:
    downloaded.
 
 Accessibility controls: bigger text and high contrast toggles that stay
-saved on the device, large
-touch targets (minimum 56 px, main actions 72 px), visible keyboard focus,
-screen-reader labels and live status messages.
+saved on the device, very large type (21 px base, 27 px in bigger-text
+mode), large touch targets (minimum 68 px, main actions 88 px, the
+"Hear my day" button 104 px), a numbered five-step layout with big
+section links, visible keyboard focus, screen-reader labels and live
+status messages. Privacy and safety controls are visible on the page
+itself: a trust bar states that data stays on the device, there is no
+account, and the app never diagnoses, with a direct link to the privacy
+panel and its delete-everything button.
 
 ## Privacy
 

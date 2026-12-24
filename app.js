@@ -129,7 +129,8 @@
         var action = status === "taken"
           ? '<button type="button" data-untake="' + m.id + '">Undo taken</button>'
           : '<button type="button" class="primary" data-take="' + m.id + '">Mark taken</button>';
-        return "<li><div class=\"item-main\"><span class=\"item-title\">" + esc(m.time) + " - " + esc(m.name) +
+        return "<li><div class=\"item-main\"><span class=\"time-chip\">" + esc(m.time) + "</span>" +
+          "<span class=\"item-title\">" + esc(m.name) +
           "</span><span class=\"badge " + status + "\">" + label + "</span>" +
           (m.dose ? '<div class="item-sub">' + esc(m.dose) + "</div>" : "") +
           '</div><div class="item-actions">' + action +
