@@ -182,4 +182,17 @@ test("spoken summary counts all waiting medicines", function () {
   assert.ok(text.indexOf("2 medicines are waiting") !== -1);
 });
 
+test("deleting the warning note clears its emergency warning without reload", function () {
+  var fs = require("fs");
+  var path = require("path");
+  var remaining = [{ id: "other", level: "note" }];
+  assert.strictEqual(L.shouldClearSafetyWarning(remaining, "emergency-note"), true);
+  assert.strictEqual(L.shouldClearSafetyWarning(
+    remaining.concat([{ id: "emergency-note", level: "emergency" }]), "emergency-note"), false);
+  assert.strictEqual(L.shouldClearSafetyWarning(remaining, null), false);
+  var app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.ok(app.indexOf("shouldClearSafetyWarning(state.notes, safetyWarningNoteId)") !== -1);
+  assert.ok(app.indexOf("clearSafetyWarning();") !== -1);
+});
+
 console.log("\n" + passed + " tests passed.");

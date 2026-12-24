@@ -204,14 +204,24 @@
   });
 
   /* ---------- Symptom note + deterministic safety check ---------- */
+  var safetyWarningNoteId = null;
+  function clearSafetyWarning() {
+    safetyWarningNoteId = null;
+    els.safetyBox.hidden = true;
+    els.safetyBox.className = "safety";
+    els.safetyBox.textContent = "";
+  }
   function saveNote() {
     var text = els.noteText.value.trim();
     var check = L.checkSymptomSafety(text);
+    var note = check.level === "empty" ? null
+      : { id: uid(), date: todayString(), text: text, level: check.level };
+    safetyWarningNoteId = note ? note.id : null;
     els.safetyBox.hidden = false;
     els.safetyBox.className = "safety" + (check.level === "emergency" ? " emergency" : "");
     els.safetyBox.textContent = check.advice;
-    if (check.level === "empty") return;
-    state.notes.push({ id: uid(), date: todayString(), text: text, level: check.level });
+    if (!note) return;
+    state.notes.push(note);
     save(); render();
     els.noteText.value = "";
     speak(check.advice);
@@ -266,6 +276,7 @@
       save(); render();
     } else if (t.dataset.delNote) {
       state.notes = state.notes.filter(function (n) { return n.id !== t.dataset.delNote; });
+      if (L.shouldClearSafetyWarning(state.notes, safetyWarningNoteId)) clearSafetyWarning();
       save(); render();
     }
   });
@@ -366,6 +377,7 @@
       notes: [{ id: uid(), date: todayString(), text: "Mild headache since morning, rested at home.", level: "note" }],
       takenByDate: {}
     };
+    clearSafetyWarning();
     save(); render();
     speak("Sample data loaded. Press Hear my day.");
   });
@@ -387,7 +399,7 @@
     refreshKeyStatus();
     refreshFamily();
     render();
-    els.safetyBox.hidden = true;
+    clearSafetyWarning();
   });
 
   /* ---------- Family call button (number stays on this device) ---------- */

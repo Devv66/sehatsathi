@@ -129,6 +129,17 @@ function checkSymptomSafety(text) {
   };
 }
 
+/*
+ * The visible safety warning belongs to the note that produced it.
+ * Once that note is deleted, the warning is stale and must clear
+ * immediately instead of waiting for a page reload. Deleting a
+ * different note leaves the warning in place.
+ */
+function shouldClearSafetyWarning(notes, warningNoteId) {
+  if (!warningNoteId) return false;
+  return !(notes || []).some(function (note) { return note.id === warningNoteId; });
+}
+
 function isValidTime(value) {
   return /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(value || ""));
 }
@@ -308,6 +319,7 @@ var api = {
   URGENT_PHRASES: URGENT_PHRASES,
   normalizeText: normalizeText,
   checkSymptomSafety: checkSymptomSafety,
+  shouldClearSafetyWarning: shouldClearSafetyWarning,
   isValidTime: isValidTime,
   validateMedicine: validateMedicine,
   validateAppointment: validateAppointment,

@@ -95,7 +95,7 @@ no DOM, so it is tested directly in Node:
 
 ```sh
 npm test
-# 24 tests passed.
+# 25 tests passed.
 ```
 
 Tests cover the emergency/urgent safety check (English and Roman Urdu,
@@ -104,7 +104,8 @@ emergency beating urgent, whole-word matching so "benefits" and
 "no chest pain" and "bukhar nahi hai", and no diagnosis wording),
 input validation including impossible calendar dates,
 medicine status boundaries, sorting, next-medicine selection, the spoken
-day summary, and the doctor summary including honest adherence wording.
+day summary, the doctor summary including honest adherence wording, and
+clearing a safety warning when its note is deleted.
 These are unit tests written by the author on synthetic inputs; they are
 not a clinical evaluation and no real patients were involved.
 

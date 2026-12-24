@@ -67,9 +67,10 @@ stopping) still warns. When in doubt, it tells the user to get human help.
 
 ### Testing
 
-24 automated Node tests passing (safety check in English and Roman Urdu,
+25 automated Node tests passing (safety check in English and Roman Urdu,
 false-alarm and negation cases, validation including impossible dates,
-status boundaries, spoken summary, doctor summary). These are author-run
+status boundaries, spoken summary, doctor summary, and clearing a safety
+warning when its note is deleted). These are author-run
 unit tests on synthetic inputs, not a clinical evaluation; no real
 patients were involved, and no older or low-vision user has tested it yet.
 
