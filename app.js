@@ -1,0 +1,389 @@
+"use strict";
+(function () {
+  var L = window.SehatLogic;
+  var STORE_KEY = "sehatsathi-v1";
+  var KEY_STORE = "sehatsathi-elevenlabs-key";
+  // Default ElevenLabs voice id (a public preset voice). Only used if the
+  // user supplies their own API key in Voice settings.
+  var ELEVEN_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
+  var ELEVEN_MODEL = "eleven_multilingual_v2";
+
+  function todayString() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function nowTimeString() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function uid() {
+    return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  var state = { medicines: [], appointments: [], notes: [], takenByDate: {} };
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.medicines)) state = parsed;
+    }
+  } catch (e) { /* corrupted storage: start empty rather than crash */ }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+  }
+  function takenIds() {
+    return state.takenByDate[todayString()] || [];
+  }
+  function logicState() {
+    return {
+      medicines: state.medicines,
+      appointments: state.appointments,
+      notes: state.notes,
+      takenIds: takenIds(),
+      takenByDate: state.takenByDate,
+      today: todayString()
+    };
+  }
+
+  var els = {};
+  ["todayLine", "voiceStatus", "medicineList", "appointmentList", "noteList",
+   "medicineError", "appointmentError", "safetyBox", "summaryPreview",
+   "summaryStatus", "keyStatus", "noteText", "dictateBtn"].forEach(function (id) {
+    els[id] = document.getElementById(id);
+  });
+
+  function esc(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- Voice out: ElevenLabs if the user gave a key, else device voice ---------- */
+  var currentAudio = null;
+
+  function speakWithDevice(text) {
+    if (!("speechSynthesis" in window)) {
+      els.voiceStatus.textContent = "This browser has no built-in voice. The text is shown on screen instead.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
+    els.voiceStatus.textContent = "Speaking with the device voice.";
+  }
+
+  function speak(text) {
+    var key = "";
+    try { key = localStorage.getItem(KEY_STORE) || ""; } catch (e) { key = ""; }
+    if (!key) { speakWithDevice(text); return; }
+    els.voiceStatus.textContent = "Speaking with ElevenLabs voice.";
+    fetch("https://api.elevenlabs.io/v1/text-to-speech/" + ELEVEN_VOICE_ID, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "xi-api-key": key },
+      body: JSON.stringify({ text: text, model_id: ELEVEN_MODEL })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("ElevenLabs returned " + res.status);
+      return res.blob();
+    }).then(function (blob) {
+      if (currentAudio) { currentAudio.pause(); }
+      currentAudio = new Audio(URL.createObjectURL(blob));
+      currentAudio.play();
+    }).catch(function () {
+      els.voiceStatus.textContent = "ElevenLabs voice failed. Using the device voice instead. Check the key in Voice settings.";
+      speakWithDevice(text);
+    });
+  }
+
+  function stopSpeaking() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    els.voiceStatus.textContent = "Speaking stopped.";
+  }
+
+  /* ---------- Rendering ---------- */
+  function render() {
+    var ls = logicState();
+    var summary = L.spokenSummary(ls, nowTimeString());
+    els.todayLine.textContent = summary;
+
+    var now = nowTimeString();
+    var taken = takenIds();
+    if (!state.medicines.length) {
+      els.medicineList.innerHTML = '<li class="empty">No medicines yet. Add your first medicine above.</li>';
+    } else {
+      els.medicineList.innerHTML = L.sortMedicines(state.medicines).map(function (m) {
+        var status = L.medicineStatus(m, now, taken.indexOf(m.id) !== -1);
+        var label = { taken: "Taken", due: "Due now", overdue: "Overdue", upcoming: "Later today" }[status];
+        var action = status === "taken"
+          ? '<button type="button" data-untake="' + m.id + '">Undo taken</button>'
+          : '<button type="button" class="primary" data-take="' + m.id + '">Mark taken</button>';
+        return "<li><div class=\"item-main\"><span class=\"item-title\">" + esc(m.time) + " - " + esc(m.name) +
+          "</span><span class=\"badge " + status + "\">" + label + "</span>" +
+          (m.dose ? '<div class="item-sub">' + esc(m.dose) + "</div>" : "") +
+          '</div><div class="item-actions">' + action +
+          '<button type="button" data-del-med="' + m.id + '">Delete</button></div></li>';
+      }).join("");
+    }
+
+    if (!state.appointments.length) {
+      els.appointmentList.innerHTML = '<li class="empty">No appointments yet.</li>';
+    } else {
+      els.appointmentList.innerHTML = L.sortAppointments(state.appointments).map(function (a) {
+        var past = a.date < ls.today;
+        return "<li><div class=\"item-main\"><span class=\"item-title\">" + esc(a.title) + "</span>" +
+          (past ? '<span class="badge">Past</span>' : "") +
+          '<div class="item-sub">' + esc(a.date) + (a.time ? " at " + esc(a.time) : "") + "</div></div>" +
+          '<div class="item-actions"><button type="button" data-del-appt="' + a.id + '">Delete</button></div></li>';
+      }).join("");
+    }
+
+    if (!state.notes.length) {
+      els.noteList.innerHTML = '<li class="empty">No symptom notes yet.</li>';
+    } else {
+      els.noteList.innerHTML = state.notes.slice().reverse().map(function (n) {
+        return "<li><div class=\"item-main\"><span class=\"item-title\">" + esc(n.date) + "</span>" +
+          '<span class="badge ' + (n.level === "emergency" || n.level === "urgent" ? "overdue" : "") + '">' + esc(n.level) + "</span>" +
+          '<div class="item-sub">' + esc(n.text) + "</div></div>" +
+          '<div class="item-actions"><button type="button" data-del-note="' + n.id + '">Delete</button></div></li>';
+      }).join("");
+    }
+
+    els.summaryPreview.textContent = L.doctorSummary(ls);
+  }
+
+  /* ---------- Forms ---------- */
+  document.getElementById("medicineForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var result = L.validateMedicine({
+      name: document.getElementById("medName").value,
+      time: document.getElementById("medTime").value,
+      dose: document.getElementById("medDose").value
+    });
+    if (!result.ok) { els.medicineError.textContent = result.errors.join(" "); return; }
+    els.medicineError.textContent = "";
+    state.medicines.push({ id: uid(), name: result.value.name, time: result.value.time, dose: result.value.dose });
+    save(); render();
+    document.getElementById("medName").value = "";
+    document.getElementById("medDose").value = "";
+    speak("Medicine added: " + result.value.name + " at " + result.value.time + ".");
+  });
+
+  document.getElementById("appointmentForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var result = L.validateAppointment({
+      title: document.getElementById("apptTitle").value,
+      date: document.getElementById("apptDate").value,
+      time: document.getElementById("apptTime").value
+    });
+    if (!result.ok) { els.appointmentError.textContent = result.errors.join(" "); return; }
+    els.appointmentError.textContent = "";
+    state.appointments.push({ id: uid(), title: result.value.title, date: result.value.date, time: result.value.time });
+    save(); render();
+    document.getElementById("apptTitle").value = "";
+    speak("Appointment added: " + result.value.title + " on " + result.value.date + ".");
+  });
+
+  /* ---------- Symptom note + deterministic safety check ---------- */
+  function saveNote() {
+    var text = els.noteText.value.trim();
+    var check = L.checkSymptomSafety(text);
+    els.safetyBox.hidden = false;
+    els.safetyBox.className = "safety" + (check.level === "emergency" ? " emergency" : "");
+    els.safetyBox.textContent = check.advice;
+    if (check.level === "empty") return;
+    state.notes.push({ id: uid(), date: todayString(), text: text, level: check.level });
+    save(); render();
+    els.noteText.value = "";
+    speak(check.advice);
+  }
+  document.getElementById("saveNoteBtn").addEventListener("click", saveNote);
+
+  /* ---------- Voice in: browser speech recognition, typing always works ---------- */
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    els.dictateBtn.textContent = "Speak note (not supported in this browser, please type)";
+    els.dictateBtn.disabled = true;
+  } else {
+    els.dictateBtn.addEventListener("click", function () {
+      var rec = new Recognition();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      els.voiceStatus.textContent = "Listening. Please speak now.";
+      rec.onresult = function (event) {
+        var transcript = event.results[0][0].transcript;
+        els.noteText.value = (els.noteText.value + " " + transcript).trim();
+        els.voiceStatus.textContent = "Heard: " + transcript + ". Press Save note when ready.";
+      };
+      rec.onerror = function () {
+        els.voiceStatus.textContent = "Could not hear clearly. Please type the note, or try speaking again.";
+      };
+      rec.start();
+    });
+  }
+
+  /* ---------- List actions (event delegation) ---------- */
+  document.addEventListener("click", function (event) {
+    var t = event.target;
+    if (!(t instanceof HTMLElement)) return;
+    var today = todayString();
+    if (t.dataset.take) {
+      if (!state.takenByDate[today]) state.takenByDate[today] = [];
+      if (state.takenByDate[today].indexOf(t.dataset.take) === -1) state.takenByDate[today].push(t.dataset.take);
+      save(); render(); speak("Marked as taken. Well done.");
+    } else if (t.dataset.untake) {
+      state.takenByDate[today] = takenIds().filter(function (id) { return id !== t.dataset.untake; });
+      save(); render();
+    } else if (t.dataset.delMed) {
+      state.medicines = state.medicines.filter(function (m) { return m.id !== t.dataset.delMed; });
+      save(); render();
+    } else if (t.dataset.delAppt) {
+      state.appointments = state.appointments.filter(function (a) { return a.id !== t.dataset.delAppt; });
+      save(); render();
+    } else if (t.dataset.delNote) {
+      state.notes = state.notes.filter(function (n) { return n.id !== t.dataset.delNote; });
+      save(); render();
+    }
+  });
+
+  /* ---------- Top actions ---------- */
+  document.getElementById("speakDayBtn").addEventListener("click", function () {
+    speak(L.spokenSummary(logicState(), nowTimeString()));
+  });
+  document.getElementById("stopSpeakBtn").addEventListener("click", stopSpeaking);
+  document.getElementById("textSizeBtn").addEventListener("click", function () {
+    var on = document.body.classList.toggle("large-text");
+    this.textContent = on ? "Normal text" : "Bigger text";
+  });
+  document.getElementById("contrastBtn").addEventListener("click", function () {
+    var on = document.body.classList.toggle("high-contrast");
+    this.textContent = on ? "Normal contrast" : "High contrast";
+  });
+
+  /* ---------- Summary export ---------- */
+  document.getElementById("copySummaryBtn").addEventListener("click", function () {
+    var text = L.doctorSummary(logicState());
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        els.summaryStatus.textContent = "Summary copied. You can paste it into a message for family or your doctor.";
+      }, function () {
+        els.summaryStatus.textContent = "Copy failed in this browser. Select the summary text below and copy it manually.";
+      });
+    } else {
+      els.summaryStatus.textContent = "Copy is not supported in this browser. Select the summary text below and copy it manually.";
+    }
+  });
+  document.getElementById("downloadSummaryBtn").addEventListener("click", function () {
+    var blob = new Blob([L.doctorSummary(logicState())], { type: "text/plain" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "sehatsathi-summary-" + todayString() + ".txt";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    els.summaryStatus.textContent = "Summary downloaded.";
+  });
+
+  /* ---------- ElevenLabs key (optional, device-only) ---------- */
+  function refreshKeyStatus() {
+    var has = false;
+    try { has = Boolean(localStorage.getItem(KEY_STORE)); } catch (e) { has = false; }
+    els.keyStatus.textContent = has
+      ? "An ElevenLabs key is saved on this device. Voice will use ElevenLabs, with device voice as fallback."
+      : "No ElevenLabs key saved. Voice uses the device voice, free and offline-capable.";
+  }
+  document.getElementById("saveKeyBtn").addEventListener("click", function () {
+    var value = document.getElementById("elevenKey").value.trim();
+    if (!value) { els.keyStatus.textContent = "Paste a key first, or leave it empty to use the device voice."; return; }
+    try { localStorage.setItem(KEY_STORE, value); } catch (e) { /* ignore */ }
+    document.getElementById("elevenKey").value = "";
+    refreshKeyStatus();
+  });
+  document.getElementById("clearKeyBtn").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY_STORE); } catch (e) { /* ignore */ }
+    refreshKeyStatus();
+  });
+  document.getElementById("testVoiceBtn").addEventListener("click", function () {
+    speak("Hello. This is SehatSathi. I will remind you about your medicines and appointments.");
+  });
+
+  /* ---------- Sample data and reset ---------- */
+  document.getElementById("loadSampleBtn").addEventListener("click", function () {
+    var soon = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    var apptDate = soon.getFullYear() + "-" + String(soon.getMonth() + 1).padStart(2, "0") + "-" + String(soon.getDate()).padStart(2, "0");
+    state = {
+      medicines: [
+        { id: uid(), name: "Metformin", time: "08:00", dose: "one tablet after breakfast" },
+        { id: uid(), name: "Amlodipine", time: "21:00", dose: "one tablet at night" }
+      ],
+      appointments: [{ id: uid(), title: "Doctor visit, City Clinic", date: apptDate, time: "11:00" }],
+      notes: [{ id: uid(), date: todayString(), text: "Mild headache since morning, rested at home.", level: "note" }],
+      takenByDate: {}
+    };
+    save(); render();
+    speak("Sample data loaded. Press Hear my day.");
+  });
+  document.getElementById("clearAllBtn").addEventListener("click", function () {
+    if (!window.confirm("Delete all medicines, appointments and notes from this device?")) return;
+    state = { medicines: [], appointments: [], notes: [], takenByDate: {} };
+    save(); render();
+    els.safetyBox.hidden = true;
+  });
+
+  /* ---------- Family call button (number stays on this device) ---------- */
+  var FAMILY_STORE = "sehatsathi-family-number";
+  function refreshFamily() {
+    var number = "";
+    try { number = localStorage.getItem(FAMILY_STORE) || ""; } catch (e) { number = ""; }
+    document.getElementById("familyStatus").textContent = number
+      ? "Family number saved on this device. The Call family button will dial it."
+      : "No family number saved yet. Save one so help is one big button away.";
+    return number;
+  }
+  document.getElementById("saveFamilyBtn").addEventListener("click", function () {
+    var value = document.getElementById("familyNumber").value.replace(/[^0-9+]/g, "");
+    if (value.replace("+", "").length < 7) {
+      document.getElementById("familyStatus").textContent = "That number looks too short. Please check it and save again.";
+      return;
+    }
+    try { localStorage.setItem(FAMILY_STORE, value); } catch (e) { /* ignore */ }
+    document.getElementById("familyNumber").value = "";
+    refreshFamily();
+    speak("Family number saved.");
+  });
+  document.getElementById("callFamilyBtn").addEventListener("click", function () {
+    var number = refreshFamily();
+    if (!number) {
+      speak("No family number saved yet. Type the number above and press Save family number.");
+      document.getElementById("familyNumber").focus();
+      return;
+    }
+    window.location.href = "tel:" + number;
+  });
+
+  /* ---------- Due-medicine voice check while the page is open ---------- */
+  var announced = {};
+  function checkDue() {
+    var now = nowTimeString();
+    var taken = takenIds();
+    state.medicines.forEach(function (m) {
+      var status = L.medicineStatus(m, now, taken.indexOf(m.id) !== -1);
+      var key = todayString() + "|" + m.id;
+      if (status === "due" && !announced[key]) {
+        announced[key] = true;
+        speak("Medicine time. " + m.name + (m.dose ? ", " + m.dose : "") + ". Press Mark taken after you take it.");
+      }
+    });
+    // Re-render only when the day summary actually changed, so the
+    // one-minute tick never steals focus from a button or input.
+    if (L.spokenSummary(logicState(), now) !== els.todayLine.textContent) render();
+  }
+  setInterval(checkDue, 60000);
+
+  document.getElementById("apptDate").value = todayString();
+  refreshKeyStatus();
+  refreshFamily();
+  render();
+})();

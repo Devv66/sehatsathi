@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehatSathi - Voice Medicine and Appointment Assistant</title>
+<meta name="description" content="A voice-first medicine reminder, appointment reminder and symptom note assistant for older adults and people with low vision. Works on the device, no account needed.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>SehatSathi</h1>
+    <p class="tagline">Medicine, appointments and symptom notes, by voice.</p>
+  </div>
+  <div class="top-actions">
+    <button id="textSizeBtn" type="button">Bigger text</button>
+    <button id="contrastBtn" type="button">High contrast</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel hero" aria-labelledby="todayHeading">
+    <h2 id="todayHeading">Today</h2>
+    <p id="todayLine" class="today-line">Loading your day.</p>
+    <div class="big-actions">
+      <button id="speakDayBtn" type="button" class="primary big">Hear my day</button>
+      <button id="stopSpeakBtn" type="button" class="big">Stop speaking</button>
+    </div>
+    <p id="voiceStatus" class="status" role="status" aria-live="polite"></p>
+    <label for="familyNumber">Family phone number (for the call button)</label>
+    <input id="familyNumber" type="tel" autocomplete="tel" placeholder="For example: 0300 1234567">
+    <div class="big-actions">
+      <button id="saveFamilyBtn" type="button" class="big">Save family number</button>
+      <button id="callFamilyBtn" type="button" class="primary big">Call family</button>
+    </div>
+    <p id="familyStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="medicineHeading">
+    <h2 id="medicineHeading">Medicines</h2>
+    <form id="medicineForm">
+      <label for="medName">Medicine name</label>
+      <input id="medName" name="medName" type="text" autocomplete="off" placeholder="For example: Metformin">
+      <label for="medTime">Time</label>
+      <input id="medTime" name="medTime" type="time" value="08:00">
+      <label for="medDose">Dose note (optional)</label>
+      <input id="medDose" name="medDose" type="text" autocomplete="off" placeholder="For example: one tablet after food">
+      <button type="submit" class="primary big">Add medicine</button>
+      <p id="medicineError" class="error" role="alert"></p>
+    </form>
+    <ul id="medicineList" class="item-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="appointmentHeading">
+    <h2 id="appointmentHeading">Appointments</h2>
+    <form id="appointmentForm">
+      <label for="apptTitle">Appointment</label>
+      <input id="apptTitle" type="text" autocomplete="off" placeholder="For example: Doctor visit, City Clinic">
+      <label for="apptDate">Date</label>
+      <input id="apptDate" type="date">
+      <label for="apptTime">Time (optional)</label>
+      <input id="apptTime" type="time">
+      <button type="submit" class="primary big">Add appointment</button>
+      <p id="appointmentError" class="error" role="alert"></p>
+    </form>
+    <ul id="appointmentList" class="item-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="noteHeading">
+    <h2 id="noteHeading">How do you feel?</h2>
+    <p class="hint">Speak or type in your own words. The note is saved on this device only.
+      A fixed safety check looks for emergency words. It does not diagnose illness.</p>
+    <label for="noteText">Symptom note</label>
+    <textarea id="noteText" rows="4" placeholder="For example: headache since morning, took rest"></textarea>
+    <div class="big-actions">
+      <button id="dictateBtn" type="button" class="big">Speak note</button>
+      <button id="saveNoteBtn" type="button" class="primary big">Save note</button>
+    </div>
+    <div id="safetyBox" class="safety" role="alert" hidden></div>
+    <ul id="noteList" class="item-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="summaryHeading">
+    <h2 id="summaryHeading">Summary for family or doctor</h2>
+    <p class="hint">A plain summary of medicines, appointments and notes. Copy it or download it. Nothing is sent anywhere by this app.</p>
+    <div class="big-actions">
+      <button id="copySummaryBtn" type="button" class="big">Copy summary</button>
+      <button id="downloadSummaryBtn" type="button" class="big">Download summary</button>
+    </div>
+    <p id="summaryStatus" class="status" role="status" aria-live="polite"></p>
+    <pre id="summaryPreview" class="summary-preview" tabindex="0"></pre>
+  </section>
+
+  <section class="panel" aria-labelledby="voiceHeading">
+    <h2 id="voiceHeading">Voice settings</h2>
+    <p class="hint">By default the app speaks with your device voice, which needs no account and no internet.
+      If you have your own ElevenLabs API key, you can paste it here for a clearer voice.
+      The key is stored only in this browser on this device and is sent only to ElevenLabs when speaking.
+      Without a key, the device voice is used.</p>
+    <label for="elevenKey">ElevenLabs API key (optional)</label>
+    <input id="elevenKey" type="password" autocomplete="off" placeholder="Leave empty to use device voice">
+    <div class="big-actions">
+      <button id="saveKeyBtn" type="button" class="big">Save key on this device</button>
+      <button id="clearKeyBtn" type="button" class="big">Remove key</button>
+      <button id="testVoiceBtn" type="button" class="big">Test voice</button>
+    </div>
+    <p id="keyStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel notice" aria-labelledby="limitsHeading">
+    <h2 id="limitsHeading">Important limits</h2>
+    <ul>
+      <li>This app is a reminder and note tool. It does not diagnose illness and does not replace a doctor.</li>
+      <li>If you feel very unwell, call your local emergency number or go to the nearest hospital. Do not wait for this app.</li>
+      <li>Reminders speak only while this page is open. Keep the page open, or check it at medicine times.</li>
+      <li>Your data stays in this browser on this device. Clearing browser data deletes it, so download the summary to keep a copy.</li>
+    </ul>
+    <button id="loadSampleBtn" type="button">Load sample data for a demo</button>
+    <button id="clearAllBtn" type="button">Delete all my data</button>
+  </section>
+</main>
+
+<footer>
+  <p>SehatSathi. Built solo by Dev Notex for ForgeHacks December 2026, Healthcare Accessibility.</p>
+</footer>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
