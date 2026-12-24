@@ -27,7 +27,15 @@
     var raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.medicines)) state = parsed;
+      if (parsed && typeof parsed === "object") {
+        state = {
+          medicines: Array.isArray(parsed.medicines) ? parsed.medicines : [],
+          appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+          takenByDate: (parsed.takenByDate && typeof parsed.takenByDate === "object")
+            ? parsed.takenByDate : {}
+        };
+      }
     }
   } catch (e) { /* corrupted storage: start empty rather than crash */ }
 
@@ -64,7 +72,7 @@
   /* ---------- Voice out: ElevenLabs if the user gave a key, else device voice ---------- */
   var currentAudio = null;
 
-  function speakWithDevice(text) {
+  function speakWithDevice(text, statusText) {
     if (!("speechSynthesis" in window)) {
       els.voiceStatus.textContent = "This browser has no built-in voice. The text is shown on screen instead.";
       return;
@@ -73,7 +81,7 @@
     var utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.92;
     window.speechSynthesis.speak(utterance);
-    els.voiceStatus.textContent = "Speaking with the device voice.";
+    els.voiceStatus.textContent = statusText || "Speaking with the device voice.";
   }
 
   function speak(text) {
@@ -93,8 +101,8 @@
       currentAudio = new Audio(URL.createObjectURL(blob));
       currentAudio.play();
     }).catch(function () {
-      els.voiceStatus.textContent = "ElevenLabs voice failed. Using the device voice instead. Check the key in Voice settings.";
-      speakWithDevice(text);
+      speakWithDevice(text,
+        "ElevenLabs voice failed. Using the device voice instead. Check the key in Voice settings.");
     });
   }
 
@@ -164,6 +172,14 @@
       dose: document.getElementById("medDose").value
     });
     if (!result.ok) { els.medicineError.textContent = result.errors.join(" "); return; }
+    var duplicate = state.medicines.some(function (m) {
+      return m.time === result.value.time &&
+        m.name.toLowerCase() === result.value.name.toLowerCase();
+    });
+    if (duplicate) {
+      els.medicineError.textContent = "That medicine is already saved at that time.";
+      return;
+    }
     els.medicineError.textContent = "";
     state.medicines.push({ id: uid(), name: result.value.name, time: result.value.time, dose: result.value.dose });
     save(); render();
@@ -239,6 +255,11 @@
       save(); render();
     } else if (t.dataset.delMed) {
       state.medicines = state.medicines.filter(function (m) { return m.id !== t.dataset.delMed; });
+      Object.keys(state.takenByDate).forEach(function (day) {
+        state.takenByDate[day] = (state.takenByDate[day] || []).filter(function (id) {
+          return id !== t.dataset.delMed;
+        });
+      });
       save(); render();
     } else if (t.dataset.delAppt) {
       state.appointments = state.appointments.filter(function (a) { return a.id !== t.dataset.delAppt; });
@@ -254,13 +275,33 @@
     speak(L.spokenSummary(logicState(), nowTimeString()));
   });
   document.getElementById("stopSpeakBtn").addEventListener("click", stopSpeaking);
+  var PREFS_STORE = "sehatsathi-prefs";
+  function applyPrefs() {
+    var prefs = {};
+    try { prefs = JSON.parse(localStorage.getItem(PREFS_STORE) || "{}"); } catch (e) { prefs = {}; }
+    document.body.classList.toggle("large-text", Boolean(prefs.largeText));
+    document.body.classList.toggle("high-contrast", Boolean(prefs.highContrast));
+    var textBtn = document.getElementById("textSizeBtn");
+    var contrastBtn = document.getElementById("contrastBtn");
+    textBtn.textContent = prefs.largeText ? "Normal text" : "Bigger text";
+    textBtn.setAttribute("aria-pressed", prefs.largeText ? "true" : "false");
+    contrastBtn.textContent = prefs.highContrast ? "Normal contrast" : "High contrast";
+    contrastBtn.setAttribute("aria-pressed", prefs.highContrast ? "true" : "false");
+    return prefs;
+  }
+  function savePrefs(prefs) {
+    try { localStorage.setItem(PREFS_STORE, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
+    applyPrefs();
+  }
   document.getElementById("textSizeBtn").addEventListener("click", function () {
-    var on = document.body.classList.toggle("large-text");
-    this.textContent = on ? "Normal text" : "Bigger text";
+    var prefs = applyPrefs();
+    prefs.largeText = !prefs.largeText;
+    savePrefs(prefs);
   });
   document.getElementById("contrastBtn").addEventListener("click", function () {
-    var on = document.body.classList.toggle("high-contrast");
-    this.textContent = on ? "Normal contrast" : "High contrast";
+    var prefs = applyPrefs();
+    prefs.highContrast = !prefs.highContrast;
+    savePrefs(prefs);
   });
 
   /* ---------- Summary export ---------- */
@@ -311,6 +352,9 @@
 
   /* ---------- Sample data and reset ---------- */
   document.getElementById("loadSampleBtn").addEventListener("click", function () {
+    var hasData = state.medicines.length || state.appointments.length || state.notes.length;
+    if (hasData && !window.confirm(
+      "Load sample data? This replaces the medicines, appointments and notes saved on this device.")) return;
     var soon = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
     var apptDate = soon.getFullYear() + "-" + String(soon.getMonth() + 1).padStart(2, "0") + "-" + String(soon.getDate()).padStart(2, "0");
     state = {
@@ -326,9 +370,23 @@
     speak("Sample data loaded. Press Hear my day.");
   });
   document.getElementById("clearAllBtn").addEventListener("click", function () {
-    if (!window.confirm("Delete all medicines, appointments and notes from this device?")) return;
+    if (!window.confirm(
+      "Delete all medicines, appointments, notes, the saved family number and any saved voice key from this device?")) return;
     state = { medicines: [], appointments: [], notes: [], takenByDate: {} };
-    save(); render();
+    save();
+    try {
+      localStorage.removeItem(KEY_STORE);
+      localStorage.removeItem("sehatsathi-family-number");
+      localStorage.removeItem(PREFS_STORE);
+    } catch (e) { /* ignore */ }
+    document.getElementById("familyNumber").value = "";
+    document.getElementById("elevenKey").value = "";
+    els.noteText.value = "";
+    announced = {};
+    applyPrefs();
+    refreshKeyStatus();
+    refreshFamily();
+    render();
     els.safetyBox.hidden = true;
   });
 
@@ -338,7 +396,8 @@
     var number = "";
     try { number = localStorage.getItem(FAMILY_STORE) || ""; } catch (e) { number = ""; }
     document.getElementById("familyStatus").textContent = number
-      ? "Family number saved on this device. The Call family button will dial it."
+      ? "Family number ending in " + number.slice(-3) +
+        " is saved on this device. The Call family button will dial it."
       : "No family number saved yet. Save one so help is one big button away.";
     return number;
   }
@@ -371,9 +430,10 @@
     state.medicines.forEach(function (m) {
       var status = L.medicineStatus(m, now, taken.indexOf(m.id) !== -1);
       var key = todayString() + "|" + m.id;
-      if (status === "due" && !announced[key]) {
+      if ((status === "due" || status === "overdue") && !announced[key]) {
         announced[key] = true;
-        speak("Medicine time. " + m.name + (m.dose ? ", " + m.dose : "") + ". Press Mark taken after you take it.");
+        speak((status === "overdue" ? "Overdue medicine. " : "Medicine time. ") +
+          m.name + (m.dose ? ", " + m.dose : "") + ". Press Mark taken after you take it.");
       }
     });
     // Re-render only when the day summary actually changed, so the
@@ -383,6 +443,7 @@
   setInterval(checkDue, 60000);
 
   document.getElementById("apptDate").value = todayString();
+  applyPrefs();
   refreshKeyStatus();
   refreshFamily();
   render();

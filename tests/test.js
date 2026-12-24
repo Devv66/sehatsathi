@@ -151,4 +151,35 @@ test("doctor summary words adherence as recorded marks", function () {
   assert.ok(text.indexOf("not proof a medicine was swallowed") !== -1);
 });
 
+/* MRI6 regression tests: false alarms, negation, real dates, waiting count */
+test("substring lookalikes do not trigger the safety check", function () {
+  assert.strictEqual(L.checkSymptomSafety("the benefits of walking are good").level, "note");
+  assert.strictEqual(L.checkSymptomSafety("ultimately I feel fine today").level, "note");
+  assert.strictEqual(L.checkSymptomSafety("choti si thakan hai").level, "note");
+  assert.strictEqual(L.checkSymptomSafety("waterfall dekhne gaya tha").level, "note");
+});
+test("plainly negated symptoms do not trigger, dangerous negation still does", function () {
+  assert.strictEqual(L.checkSymptomSafety("no chest pain, feeling fine").level, "note");
+  assert.strictEqual(L.checkSymptomSafety("seene mein dard nahi hai, theek hun").level, "note");
+  assert.strictEqual(L.checkSymptomSafety("bukhar nahi hai").level, "note");
+  assert.strictEqual(L.checkSymptomSafety("chest pain nahi ruk raha").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("not feeling well and chest pain hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("sans nahi aa raha").level, "emergency");
+});
+test("impossible appointment dates are rejected", function () {
+  assert.ok(!L.validateAppointment({ title: "Doctor", date: "2026-02-31" }).ok);
+  assert.ok(!L.validateAppointment({ title: "Doctor", date: "2026-13-01" }).ok);
+  assert.ok(L.validateAppointment({ title: "Doctor", date: "2028-02-29" }).ok);
+});
+test("spoken summary counts all waiting medicines", function () {
+  var text = L.spokenSummary({
+    medicines: [
+      { id: "a", name: "Metformin", time: "08:00", dose: "" },
+      { id: "b", name: "Aspirin", time: "09:00", dose: "" }
+    ],
+    appointments: [], takenIds: [], today: "2026-12-24"
+  }, "12:00");
+  assert.ok(text.indexOf("2 medicines are waiting") !== -1);
+});
+
 console.log("\n" + passed + " tests passed.");

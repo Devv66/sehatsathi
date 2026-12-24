@@ -1,46 +1,93 @@
 # ForgeHacks December 2026 - Submission: SehatSathi
 
 Team: solo, Dev Notex.
-Theme: Healthcare Accessibility.
-Deadline: 27 Dec 2026, 17:30 PKT. Winners: 4 Jan 2027.
-Judging: Impact 30, Technical 30, Innovation 20, Presentation 20.
+Track: AI for Social Good (healthcare accessibility focus), overall eligible.
+Deadline: 27 Dec 2026, 12:00 pm EST, which is 27 Dec 2026, 22:00 PKT.
+Winners: 4 Jan 2027, 01:00 PKT.
+Judging: Impact and Problem 30, Technical Execution 30, Innovation 20,
+Presentation 20.
 
-Links to fill in before submitting (parent task):
-- Demo link: TO ADD (live deployment of this folder)
-- Public repository: TO ADD
-- Video (2-5 minutes): TO ADD
+Links (verified by fetch on 24 Dec 2026, except where noted):
+- Live demo: https://devv66.github.io/sehatsathi/
+- Public repository: https://github.com/Devv66/sehatsathi
+- Devpost: https://devpost.com/software/sehatsathi-3q1l4i
+- Video: https://youtu.be/q66G9ED1hSs (embedded on the Devpost page;
+  local file sehatsathi-demo.mp4 is 2 min 50 s, inside the 2-5 minute rule)
 
-## Description (paste-ready)
+## Devpost text (paste-ready, replaces the current thin write-up)
 
-SehatSathi is a voice-first medicine reminder, appointment reminder and
-symptom note assistant built for older adults and people with low vision,
-who are failed by small-text reminder apps that demand accounts and
-passwords.
+### Inspiration
+
+Many older adults take several medicines a day and miss doses because
+reminder apps assume good eyesight, small text, accounts and passwords.
+Family members then have no simple record of what was taken, which
+appointments are coming, or how the person said they felt. SehatSathi was
+built for older adults and people with low vision, in the language they
+actually speak, including Roman Urdu.
+
+### What it does
 
 One page, very large buttons, no account. "Hear my day" speaks the next or
-overdue medicine and the next appointment. Medicines show Taken, Due now,
-Overdue or Later today with one big Mark taken button, and a due medicine
-is announced by voice while the page is open. Symptom notes can be dictated
-or typed in English or Roman Urdu; a fixed deterministic safety check
-detects emergency words such as "chest pain" or "seene mein dard" and
-directs the user to emergency services or a doctor. It never diagnoses.
-A one-tap Call family button and a plain-text summary for family or a
-doctor complete the workflow. Bigger-text and high-contrast modes, keyboard
-focus and screen-reader labels are built in.
+overdue medicine and the next appointment out loud. Medicines show Taken,
+Due now, Overdue or Later today with one big Mark taken button, and a due
+or overdue medicine is announced by voice while the page is open.
+Appointments are listed in date order and included in the spoken day.
+Symptom notes can be dictated or typed in English or Roman Urdu; a fixed
+deterministic safety check detects emergency words such as "chest pain" or
+"seene mein dard" and directs the user to emergency services or a doctor.
+It never diagnoses. A one-tap Call family button and a plain-text summary
+for family or a doctor complete the workflow. Bigger-text and
+high-contrast modes stay saved on the device, and keyboard focus and
+screen-reader labels are built in.
 
-Everything runs on the user's device: no server, no account, data in local
-storage only. Voice uses the device's built-in speech by default, free and
-offline-capable. A real ElevenLabs text-to-speech integration is included
-and activates when the user supplies their own API key in Voice settings,
-with automatic fallback to the device voice; no key ships in the repo and
-the ElevenLabs path was not live-tested with a real key, so without a key
-this entry stands on the overall Healthcare Accessibility track rather than
-claiming sponsor-track usage it cannot prove.
+### How we built it
 
-The deterministic core is covered by 20 Node unit tests (safety check,
-validation, status boundaries, spoken summary, doctor summary). Honest
-limits: reminders speak only while the page is open, the safety word list
-can miss problems, and taken marks record taps, not proof of swallowing.
+Plain HTML, CSS and JavaScript, no framework and no server. A pure,
+deterministic core (logic.js) holds the safety check, validation, medicine
+status and summaries, so it can be unit-tested directly in Node. Voice out
+uses the device's built-in speech by default, free and offline-capable;
+voice in uses browser speech recognition where available, with typing
+always available. Everything is stored only in the browser on the user's
+own device.
+
+A real ElevenLabs text-to-speech integration is included and activates
+when the user supplies their own API key in Voice settings, with automatic
+fallback to the device voice. No key ships in the repository and the
+ElevenLabs path was not live-tested with a real key, so this entry does
+not claim sponsor-track usage it cannot prove; the demo uses the browser
+voice fallback.
+
+### Challenges
+
+Making a safety check that helps without diagnosing: whole-word phrase
+matching so "benefits" and "ultimately" do not false-alarm, plainly
+negated symptoms ("no chest pain", "bukhar nahi hai") do not trigger,
+while dangerous phrasing ("chest pain nahi ruk raha" - the pain is not
+stopping) still warns. When in doubt, it tells the user to get human help.
+
+### Testing
+
+24 automated Node tests passing (safety check in English and Roman Urdu,
+false-alarm and negation cases, validation including impossible dates,
+status boundaries, spoken summary, doctor summary). These are author-run
+unit tests on synthetic inputs, not a clinical evaluation; no real
+patients were involved, and no older or low-vision user has tested it yet.
+
+### Honest limitations
+
+Reminders speak only while the page is open; there are no background push
+notifications in this static build. The safety word list can miss serious
+problems and can warn when the situation is not an emergency. Taken marks
+record taps, not proof a medicine was swallowed, and the summary says so.
+Data lives in one browser on one device; the downloadable summary is the
+backup.
+
+### What is next
+
+Testing with real older and low-vision users, background reminders, and a
+family-care plan: one setup for a parent, a weekly summary for children,
+and clinic partnerships for discharge medicine schedules. The free
+on-device version stays useful without any subscription.
 
 ## 30-second demo script
 
@@ -51,25 +98,11 @@ can miss problems, and taken marks record taps, not proof of swallowing.
    press "Save note" - the emergency warning appears and is spoken.
 5. Show the summary for family or doctor, then the bigger-text toggle.
 
-## 2-5 minute video outline
-
-- 0:00 Problem: missed doses, small text, accounts, no family record.
-- 0:30 Load sample data, Hear my day, mark a medicine taken.
-- 1:15 Add a medicine and an appointment live.
-- 1:45 Symptom note by voice or typing, emergency safety check fires,
-  explain deterministic check and no-diagnosis rule.
-- 2:30 Call family button, doctor summary copy/download.
-- 3:00 Accessibility: bigger text, high contrast, keyboard focus.
-- 3:30 Privacy and honest limits: on-device data, page-open reminders,
-  ElevenLabs optional key with device-voice fallback.
-- 4:00 Tests (npm test, 20 passed) and closing line.
-
 ## Sponsor track statement (honest)
 
 ElevenLabs integration code is present and real (text-to-speech endpoint,
 xi-api-key header, multilingual model, automatic device-voice fallback),
 but it needs a user-supplied API key to run live and was not live-tested
-with a real key in this build. If a key is added and verified before the
-deadline, enter the ElevenLabs sponsor track; otherwise submit to the
-overall Healthcare Accessibility track only and keep this statement as is.
-No Pika or Orkes technology is used, and none is claimed.
+with a real key in this build. This entry stands on the AI for Social
+Good track and overall eligibility and does not claim ElevenLabs
+sponsor-track usage. No other sponsor technology is used or claimed.

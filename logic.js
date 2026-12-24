@@ -39,10 +39,47 @@ function normalizeText(text) {
     .trim();
 }
 
+/*
+ * Whole-word phrase matching. A plain substring search fired on
+ * "benefits" (contains "fits"), "ultimately" (contains "ulti") and
+ * "choti" (contains "chot"), which would frighten a user for nothing.
+ * A match is also ignored when it is plainly negated, for example
+ * "no chest pain", "seene mein dard nahi hai" or "bukhar nahi hai".
+ * Negation is deliberately narrow: "chest pain nahi ruk raha"
+ * (the pain is not stopping) still counts as an emergency, and
+ * phrases that contain "nahi" themselves, such as
+ * "sans nahi aa raha", still count. When in doubt it warns.
+ */
+var NEGATED_AFTER = [
+  "nahi hai", "nahi hua", "nahi hui", "nahi ho raha", "nahi ho rahi",
+  "not present", "is not there"
+];
+
+function isNegated(normalized, start, end) {
+  var before = normalized.slice(0, start).trim().split(" ").slice(-1);
+  for (var i = 0; i < before.length; i++) {
+    if (before[i] === "no" || before[i] === "not" || before[i] === "never") return true;
+  }
+  var after = normalized.slice(end).trim();
+  for (var j = 0; j < NEGATED_AFTER.length; j++) {
+    if (after === NEGATED_AFTER[j] || after.indexOf(NEGATED_AFTER[j] + " ") === 0) return true;
+  }
+  return false;
+}
+
 function findPhrases(normalized, phrases) {
   var found = [];
+  var padded = " " + normalized + " ";
   for (var i = 0; i < phrases.length; i++) {
-    if (normalized.indexOf(phrases[i]) !== -1) found.push(phrases[i]);
+    var needle = " " + phrases[i] + " ";
+    var at = padded.indexOf(needle);
+    while (at !== -1) {
+      if (!isNegated(normalized, at, at + phrases[i].length)) {
+        found.push(phrases[i]);
+        break;
+      }
+      at = padded.indexOf(needle, at + 1);
+    }
   }
   return found;
 }
@@ -108,13 +145,24 @@ function validateMedicine(input) {
   return { ok: errors.length === 0, errors: errors, value: { name: name, time: time, dose: dose } };
 }
 
+function isRealDate(date) {
+  var parts = date.split("-");
+  var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  return d.getFullYear() === Number(parts[0]) &&
+    d.getMonth() === Number(parts[1]) - 1 &&
+    d.getDate() === Number(parts[2]);
+}
+
 function validateAppointment(input) {
   var errors = [];
   var title = String((input && input.title) || "").trim();
   var date = String((input && input.date) || "").trim();
   var time = String((input && input.time) || "").trim();
   if (title.length < 2) errors.push("Appointment name is required, for example Doctor visit.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.push("A valid date is required.");
+  if (title.length > 120) errors.push("Appointment name is too long.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isRealDate(date)) {
+    errors.push("A valid date is required.");
+  }
   if (time && !isValidTime(time)) errors.push("Appointment time is not valid.");
   return { ok: errors.length === 0, errors: errors, value: { title: title, date: date, time: time } };
 }
@@ -179,6 +227,15 @@ function spokenSummary(state, nowTime) {
     lines.push("Next medicine: " + next.medicine.name + " at " + next.medicine.time + ".");
   }
   if (next && next.medicine.dose) lines.push("Dose note: " + next.medicine.dose + ".");
+  if (next && (next.status === "overdue" || next.status === "due")) {
+    var waiting = state.medicines.filter(function (m) {
+      var st = medicineStatus(m, nowTime, state.takenIds.indexOf(m.id) !== -1);
+      return st === "overdue" || st === "due";
+    }).length;
+    if (waiting > 1) {
+      lines.push(waiting + " medicines are waiting to be marked taken in total.");
+    }
+  }
   var upcoming = sortAppointments(state.appointments).filter(function (a) {
     return a.date >= state.today;
   });

@@ -1,5 +1,8 @@
 # SehatSathi - MRI audit, 4 passes
 
+Superseded by MRI6.md (6 passes, 24 Dec 2026). Kept as the build-day record;
+test counts and link status below are historical.
+
 Date: 24 Dec 2026. Fresh build during the event window.
 Method: each pass lists findings, the fix applied, and the test result
 after the fix. Verdicts are only what was actually checked.

@@ -4,7 +4,8 @@ A voice-first medicine reminder, appointment reminder and symptom note
 assistant for older adults and people with low vision.
 
 Built solo by Dev Notex for ForgeHacks December 2026
-(Healthcare Accessibility theme), fresh during the event.
+(AI for Social Good track, healthcare accessibility focus),
+fresh during the event.
 
 ## The problem
 
@@ -30,7 +31,8 @@ SehatSathi keeps the whole workflow on one page with very large buttons:
    medicines, taken marks, appointments and notes that can be copied or
    downloaded.
 
-Accessibility controls: bigger text toggle, high contrast toggle, large
+Accessibility controls: bigger text and high contrast toggles that stay
+saved on the device, large
 touch targets (minimum 56 px, main actions 72 px), visible keyboard focus,
 screen-reader labels and live status messages.
 
@@ -39,7 +41,8 @@ screen-reader labels and live status messages.
 There is no account and no server. All data is stored in the browser's
 local storage on the user's own device and is never sent anywhere by the
 app, except for the optional ElevenLabs voice described below. A
-"Delete all my data" button removes everything.
+"Delete all my data" button removes everything, including any saved
+family number, voice key and accessibility settings.
 
 ## Voice and the ElevenLabs sponsor track, stated honestly
 
@@ -56,8 +59,8 @@ the key is stored only in that browser and any failure falls back to the
 device voice automatically. No API key is included in this repository, and
 the ElevenLabs path has not been live-tested with a real key in this build,
 so the sponsor-track claim is: integration code present, live use requires
-a key. Without a key the project stands on the overall Healthcare
-Accessibility track.
+a key. Without a key the project stands on the AI for Social Good track
+and overall eligibility, and does not claim sponsor-track usage.
 
 ## Honest limitations
 
@@ -92,11 +95,14 @@ no DOM, so it is tested directly in Node:
 
 ```sh
 npm test
-# 20 tests passed.
+# 24 tests passed.
 ```
 
 Tests cover the emergency/urgent safety check (English and Roman Urdu,
-emergency beating urgent, no diagnosis wording), input validation,
+emergency beating urgent, whole-word matching so "benefits" and
+"ultimately" do not false-alarm, plainly negated symptoms such as
+"no chest pain" and "bukhar nahi hai", and no diagnosis wording),
+input validation including impossible calendar dates,
 medicine status boundaries, sorting, next-medicine selection, the spoken
 day summary, and the doctor summary including honest adherence wording.
 These are unit tests written by the author on synthetic inputs; they are
