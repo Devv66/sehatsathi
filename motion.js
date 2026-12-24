@@ -151,6 +151,52 @@
     ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, 6.2832); ctx.fill();
 
     pills.forEach(function (p) { drawPill(p, now, f); });
+    /* Three parallax hill layers rolling under the day, leaning with
+       the cursor and rising as the page scrolls into evening. */
+    var hillCols = ["rgba(16,94,66,0.10)", "rgba(11,79,58,0.16)", "rgba(7,64,47,0.24)"];
+    for (var hl = 0; hl < 3; hl++) {
+      var depth = 0.35 + hl * 0.4;
+      var base = H * (0.82 + hl * 0.055) - scrollP * 46 * depth * f;
+      var lean = pointer.nx * 26 * depth * f;
+      ctx.fillStyle = hillCols[hl];
+      ctx.beginPath(); ctx.moveTo(-40, H + 40);
+      for (var hx = -40; hx <= W + 40; hx += 26) {
+        var hy = base
+          + Math.sin((hx + lean * 3) / (260 - hl * 46) + hl * 2.1) * (30 - hl * 6)
+          + Math.sin((hx - lean * 2) / 97 + now / 5200 + hl) * 7 * f;
+        ctx.lineTo(hx, hy);
+      }
+      ctx.lineTo(W + 40, H + 40); ctx.closePath(); ctx.fill();
+    }
+
+    /* Soft birds crossing the sky, wings beating slowly. */
+    if (!reduced) {
+      ctx.strokeStyle = "rgba(11,79,58,0.4)"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      for (var b = 0; b < 5; b++) {
+        var bx = ((now * 0.012 * (0.7 + b * 0.13) + b * W * 0.23) % (W + 160)) - 80;
+        var by = H * (0.14 + b * 0.045) + Math.sin(now / 900 + b * 2) * 12 * f - scrollP * 60;
+        var flap = Math.sin(now / 260 + b * 1.7) * 6;
+        ctx.beginPath();
+        ctx.moveTo(bx - 13, by + flap);
+        ctx.quadraticCurveTo(bx - 4, by - 5, bx, by);
+        ctx.quadraticCurveTo(bx + 4, by - 5, bx + 13, by + flap);
+        ctx.stroke();
+      }
+    }
+
+    /* Sun flare streak and lens rings toward the cursor. */
+    if (pointer.seen && f > 0) {
+      var fx = sx + (pointer.x - sx) * 0.55, fy = sy + (pointer.y - sy) * 0.55;
+      ctx.strokeStyle = "rgba(255,196,96,0.20)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+      [26, 48, 74].forEach(function (rr, ri) {
+        ctx.strokeStyle = "rgba(255,179,92," + (0.16 - ri * 0.04) + ")";
+        ctx.beginPath();
+        ctx.arc(sx + (fx - sx) * (0.4 + ri * 0.35), sy + (fy - sy) * (0.4 + ri * 0.35), rr, 0, 6.2832);
+        ctx.stroke();
+      });
+    }
+
 
     /* Pollen motes drifting upward, leaning away from the cursor. */
     motes.forEach(function (m) {
@@ -367,4 +413,96 @@
       timer = setTimeout(function () { node.classList.remove("ss-pop"); }, 700);
     }).observe(node, { childList: true, characterData: true, subtree: true });
   });
+})();
+
+/* Reel-100 DOM layer: kinetic ribbon driven by scroll velocity, a
+   time-of-day chip that follows the scroll day, a warm cursor glow,
+   split-letter hero title, heading parallax and a whisper of scroll
+   skew. Decorative only, same calm guards as the scene above. */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia("(pointer: fine)").matches;
+  var doc = document;
+  function calm() {
+    if (doc.body.classList.contains("high-contrast")) return 0;
+    if (doc.body.classList.contains("large-text")) return 0.4;
+    return 1;
+  }
+  if (reduced) return;
+
+  var ribbon = doc.createElement("div");
+  ribbon.className = "ss-ribbon"; ribbon.setAttribute("aria-hidden", "true");
+  var inner = doc.createElement("span");
+  inner.className = "ss-ribbon-inner";
+  var phrase = "SEHAT SATHI \u00b7 MEDICINE \u00b7 APPOINTMENTS \u00b7 VOICE \u00b7 ";
+  inner.textContent = phrase.repeat(6);
+  ribbon.appendChild(inner); doc.body.appendChild(ribbon);
+
+  var chip = doc.createElement("div");
+  chip.className = "ss-daychip"; chip.setAttribute("aria-hidden", "true");
+  chip.textContent = "Morning";
+  doc.body.appendChild(chip);
+
+  var glow = null;
+  if (fine) {
+    glow = doc.createElement("div");
+    glow.className = "ss-cursor-glow"; glow.setAttribute("aria-hidden", "true");
+    glow.style.opacity = "0";
+    doc.body.appendChild(glow);
+  }
+
+  var h1 = doc.querySelector(".brand h1");
+  if (h1 && !h1.dataset.split) {
+    h1.dataset.split = "1";
+    var text = h1.textContent; h1.textContent = "";
+    text.split("").forEach(function (ch, i) {
+      var sp = doc.createElement("span");
+      sp.className = "ss-letter"; sp.textContent = ch;
+      sp.style.animationDelay = (0.08 + i * 0.07) + "s";
+      h1.appendChild(sp);
+    });
+  }
+
+  var headings = Array.prototype.slice.call(doc.querySelectorAll(".panel h2"));
+  var px = innerWidth / 2, py = innerHeight / 2, gx = px, gy = py;
+  var lastY = window.scrollY || 0, vel = 0, ribbonX = 0, raf = null;
+  addEventListener("pointermove", function (e) {
+    px = e.clientX; py = e.clientY;
+    if (glow) glow.style.opacity = calm() ? "1" : "0";
+    wake();
+  }, { passive: true });
+
+  function frame() {
+    raf = null;
+    if (doc.hidden) return;
+    var f = calm();
+    var y = window.scrollY || 0;
+    vel += ((y - lastY) - vel) * 0.12; lastY = y;
+    var max = doc.documentElement.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    ribbonX -= (0.55 + Math.min(9, Math.abs(vel) * 0.55)) * f;
+    var half = inner.scrollWidth / 2;
+    if (half > 0 && -ribbonX > half) ribbonX += half;
+    inner.style.transform = "translate3d(" + ribbonX + "px,0,0)";
+    ribbon.style.transform = "translateY(" + (-p * 26) + "px)";
+    chip.textContent = p < 0.3 ? "Morning" : p < 0.62 ? "Midday" : p < 0.88 ? "Evening" : "Night rest";
+    if (glow) {
+      gx += (px - gx) * 0.09; gy += (py - gy) * 0.09;
+      glow.style.transform = "translate(" + (gx - 170) + "px," + (gy - 170) + "px)";
+    }
+    headings.forEach(function (h) {
+      var r = h.getBoundingClientRect();
+      var c = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      h.style.transform = "translateY(" + (c * -16 * f).toFixed(1) + "px)";
+    });
+    var skew = Math.max(-1.1, Math.min(1.1, vel * 0.028)) * f;
+    doc.querySelectorAll(".panel.ss-in").forEach(function (pn) {
+      pn.style.setProperty("--ss-skew", skew.toFixed(3) + "deg");
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+  wake();
+  doc.addEventListener("visibilitychange", wake);
 })();

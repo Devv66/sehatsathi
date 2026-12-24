@@ -186,3 +186,70 @@ body.large-text .ss-word { display: none; }
   .dash-card::after { display: none; }
   .step-nav a, .brand-mark, .ss-thread { transition: none; }
 }
+
+/* Reel-100 layer: kinetic ribbon, day chip, cursor glow, split hero,
+   shine sweep, list stagger. Same guards: high-contrast and reduced
+   motion switch every piece off, large-text calms it. */
+.ss-ribbon {
+  position: fixed; left: 0; right: 0; bottom: 46px; z-index: 1;
+  overflow: hidden; pointer-events: none; white-space: nowrap;
+  font-weight: 800; letter-spacing: 0.14em; font-size: clamp(20px, 3.2vw, 40px);
+  color: transparent; -webkit-text-stroke: 1.2px rgba(11, 79, 58, 0.20);
+  will-change: transform;
+}
+.ss-ribbon-inner { display: inline-block; will-change: transform; }
+.ss-daychip {
+  position: fixed; left: 16px; bottom: 14px; z-index: 55; pointer-events: none;
+  font-size: 15px; font-weight: 700; color: var(--green-deep);
+  background: rgba(255, 246, 224, 0.88); border: 1.5px solid rgba(11, 79, 58, 0.35);
+  border-radius: 999px; padding: 9px 16px; backdrop-filter: blur(6px);
+  transition: opacity 0.4s ease;
+}
+.ss-cursor-glow {
+  position: fixed; left: 0; top: 0; width: 340px; height: 340px; z-index: 1;
+  pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 179, 92, 0.20), transparent 65%);
+  transform: translate(-50%, -50%); will-change: transform, opacity;
+}
+.brand h1 .ss-letter {
+  display: inline-block;
+  animation: ss-letter-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes ss-letter-rise {
+  from { transform: translateY(0.55em) rotate(4deg); opacity: 0; }
+}
+.big::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 246, 224, 0.35), transparent);
+  transform: skewX(-18deg); pointer-events: none;
+}
+.big:hover::before, .big:focus-visible::before { animation: ss-shine 0.9s ease; }
+@keyframes ss-shine { to { left: 130%; } }
+.item-list li {
+  animation: ss-item-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.item-list li:nth-child(2) { animation-delay: 0.07s; }
+.item-list li:nth-child(3) { animation-delay: 0.14s; }
+.item-list li:nth-child(4) { animation-delay: 0.21s; }
+.item-list li:nth-child(5) { animation-delay: 0.28s; }
+@keyframes ss-item-in {
+  from { transform: translateY(18px) scale(0.985); opacity: 0; }
+}
+.panel h2 { will-change: transform; }
+body.high-contrast .ss-ribbon, body.high-contrast .ss-daychip,
+body.high-contrast .ss-cursor-glow { display: none; }
+body.large-text .ss-ribbon { display: none; }
+@media (max-width: 760px) {
+  .ss-ribbon { bottom: 58px; }
+  .ss-cursor-glow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-ribbon, .ss-daychip, .ss-cursor-glow { display: none; }
+  .brand h1 .ss-letter, .item-list li { animation: none; }
+  .big::before { display: none; }
+}
+.ss-scene-panel.ss-in { transform: skewY(var(--ss-skew, 0deg)); }
+body.high-contrast .ss-scene-panel.ss-in { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ss-scene-panel.ss-in { transform: none; }
+}
