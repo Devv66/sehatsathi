@@ -51,6 +51,18 @@ itself: a trust bar states that data stays on the device, there is no
 account, and the app never diagnoses, with a direct link to the privacy
 panel and its delete-everything button.
 
+## Motion design
+
+Motion here is calm on purpose, because the users are older adults and people
+with low vision. The Today panel holds a slow breathing aurora dawn whose warm
+light drifts toward the cursor, soft orbs sit at different depths on scroll, a
+thread grows down the dose timeline, the dose ring breathes a halo, the clock
+pulses softly when the minute turns, and the step navigation always shows
+where you are. It lives in a separate decorative layer (`motion.css` /
+`motion.js`) that never touches app state. High-contrast mode turns it off
+entirely, large-text mode halves the movement, and `prefers-reduced-motion`
+stills it completely.
+
 ## Privacy
 
 There is no account and no server. All data is stored in the browser's

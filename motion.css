@@ -1,0 +1,182 @@
+/* SehatSathi motion layer: a calm, breathing dawn.
+   This app serves older adults and low-vision users, so the scene is
+   deliberately gentle: slow aurora light that drifts toward the cursor,
+   soft depth on scroll, and clear feedback on every big control.
+   Nothing spins, nothing jumps. High-contrast mode turns all of it off,
+   and reduced motion stills it completely. */
+
+/* Friendly scroll progress, thick enough to see */
+.ss-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 7px; z-index: 60;
+  background: linear-gradient(90deg, var(--green), #2e8b62, #e0a83c);
+  transform-origin: 0 50%; transform: scaleX(0);
+  pointer-events: none;
+}
+body.high-contrast .ss-progress { background: #ffd60a; }
+
+/* ---------- Hero: breathing aurora scene ---------- */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.ss-aurora {
+  position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42% 34% at 22% 18%, rgba(255, 217, 138, 0.34), transparent 70%),
+    radial-gradient(46% 40% at 82% 12%, rgba(167, 232, 189, 0.30), transparent 70%),
+    radial-gradient(55% 46% at 62% 96%, rgba(46, 139, 98, 0.55), transparent 72%),
+    radial-gradient(34% 30% at 8% 88%, rgba(255, 177, 153, 0.18), transparent 70%);
+  animation: ss-breathe 11s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes ss-breathe {
+  from { transform: scale(1) rotate(0deg); opacity: 0.82; }
+  to   { transform: scale(1.09) rotate(2.2deg); opacity: 1; }
+}
+/* Warm light that follows the cursor slowly, like morning sun */
+.ss-sunlight {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(480px circle at var(--ss-mx, 70%) var(--ss-my, 20%),
+    rgba(255, 236, 190, 0.20), transparent 65%);
+  opacity: 0; transition: opacity 0.9s ease;
+}
+.hero.ss-pointer .ss-sunlight { opacity: 1; }
+/* Soft orbs at different depths, drifting with scroll and cursor */
+.ss-orb {
+  position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 32%, rgba(255, 246, 224, 0.38), rgba(255, 217, 138, 0.07) 68%, transparent 72%);
+  filter: blur(7px); opacity: 0.75;
+  will-change: transform;
+}
+body.high-contrast .ss-aurora, body.high-contrast .ss-sunlight,
+body.high-contrast .ss-orb { display: none; }
+
+/* Hero content arrives in a calm stagger */
+.hero .step-label, .hero h2, .hero .today-line {
+  animation: ss-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.hero h2 { animation-delay: 0.08s; }
+.hero .today-line { animation-delay: 0.18s; }
+.dash-card { animation: ss-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.dash-clock { animation-delay: 0.26s; }
+.dash-ring-card { animation-delay: 0.36s; }
+.dash-stats .stat:nth-child(1) { animation-delay: 0.46s; }
+.dash-stats .stat:nth-child(2) { animation-delay: 0.54s; }
+.dash-stats .stat:nth-child(3) { animation-delay: 0.62s; }
+.dash-stats .stat:nth-child(4) { animation-delay: 0.70s; }
+@keyframes ss-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Dashboard cards: gentle lift and a soft travelling sheen, no sharp tilt */
+.dash-card { position: relative; will-change: transform; transition: box-shadow 0.45s ease, border-color 0.45s ease; }
+.dash-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
+  background: radial-gradient(320px circle at var(--ss-cx, 50%) var(--ss-cy, 50%),
+    rgba(255, 246, 224, 0.16), transparent 68%);
+}
+.dash-card:hover { border-color: rgba(255, 246, 224, 0.9); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.26); }
+.dash-card:hover::after { opacity: 1; }
+body.high-contrast .dash-card::after { display: none; }
+body.high-contrast .dash-card:hover { box-shadow: none; }
+
+/* The dose ring breathes a halo so the eye finds it first */
+.ring-wrap::before {
+  content: ""; position: absolute; inset: -14px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 217, 138, 0.30), transparent 68%);
+  animation: ss-halo 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ss-halo {
+  0%, 100% { transform: scale(0.94); opacity: 0.65; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+body.high-contrast .ring-wrap::before { display: none; }
+
+/* Clock gives a soft pulse when the minute turns */
+.dash-clock-time { display: inline-block; }
+.dash-clock-time.ss-tick { animation: ss-tick 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes ss-tick {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+/* Dose timeline: a growing thread connects the day */
+.dose-timeline { position: relative; }
+.dose-timeline::before {
+  content: ""; position: absolute; left: 34px; top: 8px; bottom: 8px; width: 4px;
+  border-radius: 4px; background: rgba(255, 246, 224, 0.30);
+  transform-origin: 50% 0; transform: scaleY(0);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+.dose-timeline.ss-thread-in::before { transform: scaleY(1); }
+.dose-timeline li { transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease; }
+.dose-timeline li:hover { transform: translateX(6px); border-color: rgba(255, 246, 224, 0.9); }
+body.high-contrast .dose-timeline::before { background: #ffd60a; }
+
+/* Hear-my-day: a slow breathing ring invites the press */
+button.hear { position: relative; }
+button.hear::before {
+  content: ""; position: absolute; inset: -7px; border-radius: 24px;
+  border: 4px solid rgba(255, 217, 138, 0.0); pointer-events: none;
+  animation: ss-invite 3.4s ease-in-out infinite;
+}
+@keyframes ss-invite {
+  0%, 100% { border-color: rgba(255, 217, 138, 0); transform: scale(0.995); }
+  50% { border-color: rgba(255, 217, 138, 0.75); transform: scale(1.012); }
+}
+body.high-contrast button.hear::before { display: none; }
+button.big { will-change: transform; }
+
+/* Step navigation: current step is unmistakable */
+.step-nav a { position: relative; overflow: hidden; }
+.step-nav a::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 6px;
+  border-radius: 6px; background: var(--green);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.step-nav a.ss-active { background: var(--ok-bg); border-color: var(--green); }
+.step-nav a.ss-active::after { transform: scaleX(1); }
+body.high-contrast .step-nav a.ss-active { background: #000; border-color: #ffd60a; }
+body.high-contrast .step-nav a::after { background: #ffd60a; }
+
+/* Panels: the coloured spine grows as each step arrives */
+.panel { position: relative; }
+.panel .step-label {
+  display: inline-block; padding: 4px 14px; border-radius: 999px;
+  background: var(--ok-bg); border: 2px solid var(--green); color: var(--green-deep);
+}
+.hero .step-label { background: rgba(255, 253, 248, 0.14); border-color: rgba(255, 246, 224, 0.7); color: var(--cream); }
+body.high-contrast .panel .step-label { background: #000; border-color: #ffd60a; color: #ffd60a; }
+.panel.ss-arrived { animation: ss-panel-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes ss-panel-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.992); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Brand mark heartbeat glow */
+.brand-mark { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.brand:hover .brand-mark { transform: scale(1.06) rotate(-3deg); }
+.trust-bar span, .trust-bar a { transition: transform 0.3s ease, background 0.3s ease; }
+.trust-bar span:hover, .trust-bar a:hover { transform: translateY(-3px); }
+
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .ss-orb { display: none; }
+  .dose-timeline::before { left: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-progress { display: none; }
+  .ss-aurora, .ring-wrap::before, button.hear::before { animation: none; }
+  .ss-sunlight, .ss-orb { display: none; }
+  .hero .step-label, .hero h2, .hero .today-line, .dash-card,
+  .panel.ss-arrived, .dash-clock-time.ss-tick { animation: none; }
+  .dose-timeline::before { transition: none; transform: scaleY(1); }
+  .dose-timeline li, .dash-card, .step-nav a::after, .brand-mark,
+  .trust-bar span, .trust-bar a { transition: none; }
+  .dose-timeline li:hover, .trust-bar span:hover, .trust-bar a:hover { transform: none; }
+}
+
+.ring-big, .stat-big { display: inline-block; }
