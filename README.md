@@ -74,7 +74,7 @@ app, except for the optional ElevenLabs voice described below. A
 "Delete all my data" button removes everything, including any saved
 family number, voice key and accessibility settings.
 
-## Voice and the ElevenLabs sponsor track, stated honestly
+## Voice and the optional ElevenLabs integration, stated honestly
 
 By default the app speaks with the device's built-in voice
 (Web Speech API `speechSynthesis`) and listens with the browser's speech
@@ -87,10 +87,9 @@ The code also contains a real ElevenLabs text-to-speech integration
 only if the user pastes their own ElevenLabs API key into Voice settings;
 the key is stored only in that browser and any failure falls back to the
 device voice automatically. No API key is included in this repository, and
-the ElevenLabs path has not been live-tested with a real key in this build,
-so the sponsor-track claim is: integration code present, live use requires
-a key. Without a key the project stands on the AI for Social Good track
-and overall eligibility, and does not claim sponsor-track usage.
+the ElevenLabs path has not been live-tested with a real key in this build.
+No ElevenLabs sponsor claim is made. The project stands on the AI for
+Social Good track and overall eligibility.
 
 ## Honest limitations
 
