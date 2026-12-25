@@ -19,7 +19,14 @@ var EMERGENCY_PHRASES = [
   // Roman Urdu / common local phrasing, typed or spoken
   "seene mein dard", "seena dard", "sans nahi aa raha", "saans nahi",
   "behosh", "mirgi", "khoon beh raha", "khoon aa raha", "khoon nikal raha", "khoon ki ulti",
-  "tez bukhar", "gardan akri"
+  "tez bukhar", "gardan akri",
+  // Stroke, poisoning and self-harm wording, English and Roman Urdu.
+  // "suicidal" alone missed the plain word "suicide"; "zeher kha liya"
+  // (took poison) and stroke signs in Roman Urdu were missed entirely.
+  "stroke", "suicide", "khudkushi", "zeher", "overdose", "zyada goliyan",
+  "sans ruk", "saans ruk", "saans phool", "sans phool",
+  "bol nahi pa", "munh terha", "ek taraf kamzori",
+  "gala sooj", "hont neele"
 ];
 
 var URGENT_PHRASES = [
@@ -28,7 +35,8 @@ var URGENT_PHRASES = [
   "fever", "bukhar", "diarrhea", "dast",
   "not eating", "khana nahi kha", "very weak", "bohat kamzori",
   "fall", "gir gaya", "gir gayi", "injury", "chot",
-  "seene mein jalan", "dil ghabra", "ghabrahat", "palpitations"
+  "seene mein jalan", "dil ghabra", "ghabrahat", "palpitations",
+  "haddi toot", "aankhon ke samne andhera"
 ];
 
 function normalizeText(text) {

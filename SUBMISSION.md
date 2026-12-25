@@ -68,7 +68,7 @@ stopping) still warns. When in doubt, it tells the user to get human help.
 
 ### Testing
 
-28 automated Node tests passing (safety check in English and Roman Urdu,
+30 automated Node tests passing (safety check in English and Roman Urdu,
 false-alarm and negation cases, validation including impossible dates,
 status boundaries, spoken summary, doctor summary, clearing a safety
 warning when its note is deleted, family phone validation, the WhatsApp

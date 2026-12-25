@@ -125,7 +125,7 @@ no DOM, so it is tested directly in Node:
 
 ```sh
 npm test
-# 28 tests passed.
+# 30 tests passed.
 ```
 
 Tests cover the emergency/urgent safety check (English and Roman Urdu,

@@ -214,4 +214,21 @@ test("bleeding and palpitation variants are not missed", function () {
   assert.strictEqual(L.checkSymptomSafety("seene mein jalan hai").level, "urgent");
 });
 
+test("stroke, poisoning and self-harm wording is emergency, not a plain note", function () {
+  assert.strictEqual(L.checkSymptomSafety("stroke ho gaya hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("zeher kha liya hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("suicide ka khayal aa raha hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("khudkushi karne ko dil kar raha hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("zyada goliyan kha li hain").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("munh terha ho gaya hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("bol nahi pa raha").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("saans phool raha hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("gala sooj gaya hai").level, "emergency");
+});
+test("broken bone and darkening vision are urgent", function () {
+  assert.strictEqual(L.checkSymptomSafety("gir gaya haddi toot gayi").level, "urgent");
+  assert.strictEqual(L.checkSymptomSafety("aankhon ke samne andhera aa raha hai").level, "urgent");
+  assert.strictEqual(L.checkSymptomSafety("aaj theek feel ho raha hai").level, "note");
+});
+
 console.log("\n" + passed + " tests passed.");
