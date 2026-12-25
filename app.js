@@ -638,3 +638,87 @@
   refreshFamily();
   render();
 })();
+
+/* ---------- Butter polish: count-up, step tracking, transform bar ----------
+   Decorative only. Reads the numbers the app already rendered and counts
+   up to them once on load; never writes app state. Skipped entirely for
+   reduced motion and high contrast, so the real values simply stand. */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var calm = reduced || document.body.classList.contains("high-contrast");
+
+  /* Taken bar: the app sets a width percentage; render it as scaleX so
+     the fill animates on the compositor, not through layout. */
+  var bar = document.getElementById("statTakenBar");
+  if (bar) {
+    var convert = function () {
+      var w = bar.style.width;
+      if (!w || w === "100%") return;
+      var pct = parseFloat(w);
+      if (isNaN(pct)) return;
+      bar.style.width = "100%";
+      bar.style.transform = "scaleX(" + Math.min(1, Math.max(0, pct / 100)) + ")";
+    };
+    convert();
+    new MutationObserver(convert).observe(bar, {
+      attributes: true, attributeFilter: ["style"]
+    });
+  }
+
+  /* Step nav marks the section on screen. */
+  var links = {};
+  document.querySelectorAll(".step-nav a").forEach(function (a) {
+    links[a.getAttribute("href").slice(1)] = a;
+  });
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting || !links[en.target.id]) return;
+        Object.keys(links).forEach(function (k) {
+          links[k].classList.toggle("ss-active", k === en.target.id);
+        });
+      });
+    }, { rootMargin: "-25% 0px -60% 0px" });
+    Object.keys(links).forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) spy.observe(n);
+    });
+  }
+
+  if (calm) return;
+
+  /* Count-up with the same butter curve, via requestAnimationFrame.
+     Aborts if the app re-renders the value mid-count. */
+  function countUp(node, format, targets, delay) {
+    if (!node || !targets.some(function (t) { return t > 0; })) return;
+    var last = null, start = null, DUR = 950;
+    function frame(now) {
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / DUR);
+      var eased = 1 - Math.pow(1 - t, 4);
+      if (last !== null && node.textContent !== last) return;
+      last = format(targets.map(function (v) { return Math.round(v * eased); }));
+      node.textContent = last;
+      if (t < 1) requestAnimationFrame(frame);
+      else node.textContent = format(targets);
+    }
+    setTimeout(function () { requestAnimationFrame(frame); }, delay);
+  }
+
+  var taken = document.getElementById("statTaken");
+  if (taken) {
+    var m = taken.textContent.match(/(\d+)\s+of\s+(\d+)/);
+    if (m) countUp(taken, function (v) { return v[0] + " of " + v[1]; },
+      [parseInt(m[1], 10), parseInt(m[2], 10)], 480);
+  }
+  var notes = document.getElementById("statNotes");
+  if (notes) {
+    countUp(notes, function (v) { return String(v[0]); },
+      [parseInt(notes.textContent, 10) || 0], 620);
+  }
+  document.querySelectorAll(".week-count").forEach(function (node, i) {
+    countUp(node, function (v) { return String(v[0]); },
+      [parseInt(node.textContent, 10) || 0], 900 + i * 70);
+  });
+})();

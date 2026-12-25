@@ -558,3 +558,122 @@ img, svg { max-width: 100%; }
   }
   button:hover, .item-list li:hover, .step-nav a:hover { transform: none; }
 }
+
+/* ---------- Butter polish: gentle staggered reveal, calm for elders ----------
+   Transform/opacity only, one easing. Content is visible without JS:
+   these are entrance animations, never a hidden resting state.
+   High contrast stills the movement; large text shortens it. */
+@keyframes ss-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.brand, .top-actions button, .step-nav a, .trust-bar > * {
+  animation: ss-rise .8s var(--ease) backwards;
+}
+.top-actions button:nth-child(2) { animation-delay: 70ms; }
+.step-nav a:nth-child(1) { animation-delay: 90ms; }
+.step-nav a:nth-child(2) { animation-delay: 150ms; }
+.step-nav a:nth-child(3) { animation-delay: 210ms; }
+.step-nav a:nth-child(4) { animation-delay: 270ms; }
+.step-nav a:nth-child(5) { animation-delay: 330ms; }
+.trust-bar > *:nth-child(1) { animation-delay: 240ms; }
+.trust-bar > *:nth-child(2) { animation-delay: 310ms; }
+.trust-bar > *:nth-child(3) { animation-delay: 380ms; }
+.trust-bar > *:nth-child(4) { animation-delay: 450ms; }
+.hero .step-label, .hero h2, .today-line,
+.hero .dash-card, .timeline-wrap, .hero .big-actions, .day-board {
+  animation: ss-rise .85s var(--ease) backwards;
+}
+.hero h2 { animation-delay: 80ms; }
+.today-line { animation-delay: 160ms; }
+.hero .dash > .dash-card:nth-child(1) { animation-delay: 240ms; }
+.hero .dash > .dash-card:nth-child(2) { animation-delay: 330ms; }
+.dash-stats .stat:nth-child(1) { animation-delay: 420ms; }
+.dash-stats .stat:nth-child(2) { animation-delay: 490ms; }
+.dash-stats .stat:nth-child(3) { animation-delay: 560ms; }
+.dash-stats .stat:nth-child(4) { animation-delay: 630ms; }
+.timeline-wrap { animation-delay: 700ms; }
+.hero .big-actions { animation-delay: 780ms; }
+.day-board { animation-delay: 860ms; }
+/* Sections below the fold: children settle in one by one on arrival. */
+.panel.reveal:not(.hero) > * { animation: ss-rise .7s var(--ease) backwards; }
+.panel.reveal:not(.hero) > *:nth-child(2) { animation-delay: 70ms; }
+.panel.reveal:not(.hero) > *:nth-child(3) { animation-delay: 140ms; }
+.panel.reveal:not(.hero) > *:nth-child(4) { animation-delay: 210ms; }
+.panel.reveal:not(.hero) > *:nth-child(5) { animation-delay: 280ms; }
+.panel.reveal:not(.hero) > *:nth-child(n+6) { animation-delay: 350ms; }
+/* Card lift: a calm rise, shadow deepening, no tilt for unsteady eyes. */
+.dash-card, .trust-grid div {
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease),
+    border-color .45s var(--ease);
+}
+.dash-card:hover { transform: translateY(-3px); border-color: rgba(244, 248, 242, .65); }
+.trust-grid div:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+.item-list li { animation: ss-rise .55s var(--ease) backwards; }
+.item-list li:nth-child(2) { animation-delay: 60ms; }
+.item-list li:nth-child(3) { animation-delay: 120ms; }
+.item-list li:nth-child(4) { animation-delay: 180ms; }
+.item-list li:nth-child(5) { animation-delay: 240ms; }
+.item-list li.empty { animation: none; }
+/* Step nav: the section you are in stays marked, smoothly. */
+.step-nav a.ss-active {
+  background: var(--green); color: #fff; border-color: var(--green);
+  transform: translateY(-2px);
+}
+body.high-contrast .step-nav a.ss-active {
+  background: #ffd60a; color: #000; border-color: #ffd60a; transform: none;
+}
+/* Button micro-interactions: icon leans, press settles. */
+button svg { transition: transform .35s var(--ease); }
+button:hover svg { transform: scale(1.08); }
+button:active { transform: translateY(0) scale(.985); }
+.brand-mark { transition: transform .6s var(--ease); }
+.brand:hover .brand-mark { transform: translateY(-2px); }
+/* The pulse line draws itself, slowly. */
+.pulse-run {
+  stroke-dasharray: 70 300;
+  animation: ss-pulse-draw 3.4s linear infinite;
+}
+@keyframes ss-pulse-draw { to { stroke-dashoffset: -370; } }
+/* Taken bar fills by transform, never by layout width. */
+.stat-bar span {
+  width: 100%; transform: scaleX(0); transform-origin: left center;
+  transition: transform .95s var(--ease); will-change: transform;
+}
+body.high-contrast .stat-bar span { transition: none; }
+/* Safety warning arrives firmly, once. */
+.safety:not([hidden]) { animation: ss-rise .5s var(--ease) backwards; }
+.week-bar { transition: transform .4s var(--ease); }
+.week-col:hover .week-bar { transform: scaleY(1.04); }
+body.large-text .brand, body.large-text .step-nav a,
+body.large-text .trust-bar > *, body.large-text .hero .dash-card,
+body.large-text .panel.reveal:not(.hero) > * { animation-duration: .45s; }
+body.high-contrast .brand, body.high-contrast .top-actions button,
+body.high-contrast .step-nav a, body.high-contrast .trust-bar > *,
+body.high-contrast .hero .step-label, body.high-contrast .hero h2,
+body.high-contrast .today-line, body.high-contrast .hero .dash-card,
+body.high-contrast .timeline-wrap, body.high-contrast .hero .big-actions,
+body.high-contrast .day-board, body.high-contrast .item-list li,
+body.high-contrast .panel.reveal:not(.hero) > *,
+body.high-contrast .safety:not([hidden]) { animation: none; }
+body.high-contrast .dash-card:hover, body.high-contrast .trust-grid div:hover,
+body.high-contrast button:hover svg, body.high-contrast .week-col:hover .week-bar {
+  transform: none;
+}
+body.high-contrast .pulse-run { animation: none; stroke-dasharray: none; }
+@media (hover: none) {
+  .dash-card:hover, .trust-grid div:hover, .week-col:hover .week-bar { transform: none; }
+}
+@media (max-width: 640px) {
+  @keyframes ss-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero .dash-card, .timeline-wrap, .hero .big-actions, .day-board {
+    animation-duration: .6s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-run { animation: none; stroke-dasharray: none; }
+  .dash-card:hover, .trust-grid div:hover { transform: none; }
+}
