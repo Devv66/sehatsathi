@@ -201,7 +201,7 @@
     <h2 id="voiceHeading">Voice settings</h2>
     <p class="hint">By default the app speaks with your device voice, which needs no account and no internet.
       If you have your own ElevenLabs API key, you can paste it here for a clearer voice.
-      The key is stored only in this browser on this device and is sent only to ElevenLabs when speaking.
+      The key is stored only in this browser on this device. When this voice speaks, the words being spoken (which can include medicine names) are sent to ElevenLabs to make the audio; with the device voice, nothing is sent anywhere.
       Without a key, the device voice is used. This optional voice path has not been live-tested with a real key.</p>
     <label for="elevenKey">ElevenLabs API key (optional)</label>
     <input id="elevenKey" type="password" autocomplete="off" placeholder="Leave empty to use device voice">
@@ -216,7 +216,7 @@
   <section class="panel notice" id="privacy" aria-labelledby="limitsHeading">
     <h2 id="limitsHeading">Privacy, safety and your control</h2>
     <div class="trust-grid">
-      <div><strong>On this device only</strong><p>Medicines, notes and the family number are stored in this browser. This app sends them nowhere.</p></div>
+      <div><strong>On this device only</strong><p>Medicines, notes and the family number are stored in this browser. Nothing is sent anywhere unless you use the optional ElevenLabs voice or tap the WhatsApp family link yourself.</p></div>
       <div><strong>You can delete everything</strong><p>One button below removes medicines, appointments, notes, the family number, any voice key and reading settings.</p></div>
       <div><strong>Never a diagnosis</strong><p>The safety check is a fixed word list that tells you to get human help. It does not diagnose illness.</p></div>
     </div>

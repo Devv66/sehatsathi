@@ -195,4 +195,23 @@ test("deleting the warning note clears its emergency warning without reload", fu
   assert.ok(app.indexOf("clearSafetyWarning();") !== -1);
 });
 
+test("family phone validation accepts local and international, rejects junk", function () {
+  assert.strictEqual(L.normalizePhone("0300 1234567").whatsapp, "923001234567");
+  assert.strictEqual(L.normalizePhone("+92 300 1234567").tel, "+923001234567");
+  assert.strictEqual(L.normalizePhone("12345"), null);
+  assert.strictEqual(L.normalizePhone("call me maybe"), null);
+  assert.strictEqual(L.normalizePhone(""), null);
+});
+test("whatsapp emergency link targets the saved family number", function () {
+  var link = L.whatsappLink("0300 1234567", "I need help");
+  assert.strictEqual(link, "https://wa.me/923001234567?text=I%20need%20help");
+  assert.strictEqual(L.whatsappLink("123", "help"), null);
+});
+test("bleeding and palpitation variants are not missed", function () {
+  assert.strictEqual(L.checkSymptomSafety("khoon aa raha hai").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("bleeding from the cut").level, "emergency");
+  assert.strictEqual(L.checkSymptomSafety("dil ghabra raha hai").level, "urgent");
+  assert.strictEqual(L.checkSymptomSafety("seene mein jalan hai").level, "urgent");
+});
+
 console.log("\n" + passed + " tests passed.");

@@ -366,6 +366,22 @@
     els.safetyBox.hidden = false;
     els.safetyBox.className = "safety" + (check.level === "emergency" ? " emergency" : "");
     els.safetyBox.textContent = check.advice;
+    if (check.level === "emergency" || check.level === "urgent") {
+      var family = "";
+      try { family = localStorage.getItem("sehatsathi-family-number") || ""; } catch (e) { family = ""; }
+      var wa = L.whatsappLink(family,
+        "I need help. My note in SehatSathi: " + text);
+      if (wa) {
+        var link = document.createElement("a");
+        link.href = wa;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.className = "safety-wa";
+        link.textContent = "Message family on WhatsApp";
+        els.safetyBox.appendChild(document.createElement("br"));
+        els.safetyBox.appendChild(link);
+      }
+    }
     if (!note) return;
     state.notes.push(note);
     save(); render();
@@ -560,11 +576,12 @@
     return number;
   }
   document.getElementById("saveFamilyBtn").addEventListener("click", function () {
-    var value = document.getElementById("familyNumber").value.replace(/[^0-9+]/g, "");
-    if (value.replace("+", "").length < 7) {
-      document.getElementById("familyStatus").textContent = "That number looks too short. Please check it and save again.";
+    var phone = L.normalizePhone(document.getElementById("familyNumber").value);
+    if (!phone) {
+      document.getElementById("familyStatus").textContent = "That does not look like a complete phone number. Please check it and save again, for example 0300 1234567.";
       return;
     }
+    var value = phone.tel;
     try { localStorage.setItem(FAMILY_STORE, value); } catch (e) { /* ignore */ }
     document.getElementById("familyNumber").value = "";
     refreshFamily();

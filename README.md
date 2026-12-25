@@ -26,7 +26,7 @@ SehatSathi keeps the whole workflow on one page with very large buttons:
    Roman Urdu. A fixed, deterministic safety check looks for emergency
    words (for example "chest pain" or "seene mein dard") and tells the user
    to call emergency services or a doctor. It never diagnoses illness.
-5. **Call family** is one big button that dials a saved family number.
+5. **Call family** is one big button that dials a saved, validated family number. When the safety check warns, it also offers a WhatsApp link to that number with the note prefilled; nothing is sent unless the user taps it and confirms in WhatsApp.
 6. **Summary for family or doctor** produces a plain-text record of
    medicines, taken marks, appointments and notes that can be copied or
    downloaded.
@@ -125,7 +125,7 @@ no DOM, so it is tested directly in Node:
 
 ```sh
 npm test
-# 25 tests passed.
+# 28 tests passed.
 ```
 
 Tests cover the emergency/urgent safety check (English and Roman Urdu,
@@ -135,7 +135,7 @@ emergency beating urgent, whole-word matching so "benefits" and
 input validation including impossible calendar dates,
 medicine status boundaries, sorting, next-medicine selection, the spoken
 day summary, the doctor summary including honest adherence wording, and
-clearing a safety warning when its note is deleted.
+clearing a safety warning when its note is deleted, family phone validation, the WhatsApp emergency link, and bleeding/palpitation phrasing variants.
 These are unit tests written by the author on synthetic inputs; they are
 not a clinical evaluation and no real patients were involved.
 
@@ -160,3 +160,5 @@ MIT. See `LICENSE`.
 
 - Live: https://devv66.github.io/sehatsathi/
 - Repository: https://github.com/Devv66/sehatsathi
+- Demo video: https://youtu.be/vAuSxk6GMNU
+- Devpost: https://devpost.com/software/sehatsathi-3q1l4i

@@ -11,14 +11,14 @@ var EMERGENCY_PHRASES = [
   "shortness of breath", "breathless",
   "unconscious", "fainted", "fainting", "passed out",
   "seizure", "fits", "convulsion",
-  "severe bleeding", "bleeding heavily", "blood vomiting", "vomiting blood",
+  "severe bleeding", "bleeding heavily", "bleeding", "blood vomiting", "vomiting blood",
   "face drooping", "slurred speech", "one side weakness", "arm weakness",
   "suicidal", "kill myself", "want to die",
   "severe allergic", "throat swelling", "lips swelling",
   "high fever", "stiff neck",
   // Roman Urdu / common local phrasing, typed or spoken
   "seene mein dard", "seena dard", "sans nahi aa raha", "saans nahi",
-  "behosh", "mirgi", "khoon beh raha", "khoon ki ulti",
+  "behosh", "mirgi", "khoon beh raha", "khoon aa raha", "khoon nikal raha", "khoon ki ulti",
   "tez bukhar", "gardan akri"
 ];
 
@@ -27,7 +27,8 @@ var URGENT_PHRASES = [
   "severe pain", "tez dard", "swelling", "sujan",
   "fever", "bukhar", "diarrhea", "dast",
   "not eating", "khana nahi kha", "very weak", "bohat kamzori",
-  "fall", "gir gaya", "gir gayi", "injury", "chot"
+  "fall", "gir gaya", "gir gayi", "injury", "chot",
+  "seene mein jalan", "dil ghabra", "ghabrahat", "palpitations"
 ];
 
 function normalizeText(text) {
@@ -314,6 +315,35 @@ function doctorSummary(state) {
   return out.join("\n");
 }
 
+
+/*
+ * Family phone number, validated deterministically before it is saved.
+ * Accepts local Pakistani mobile format (03xx xxxxxxx) and international
+ * format (+92... or any +country number). Returns the cleaned number for
+ * tel: links and the digits-only international form WhatsApp needs, or
+ * null when the input cannot be a real phone number.
+ */
+function normalizePhone(input) {
+  var raw = String(input || "").replace(/[\s\-()]/g, "");
+  if (!/^\+?\d+$/.test(raw)) return null;
+  var digits = raw.replace("+", "");
+  if (digits.length < 10 || digits.length > 15) return null;
+  var intl = digits;
+  if (raw.charAt(0) !== "+" && digits.charAt(0) === "0") intl = "92" + digits.slice(1);
+  if (intl.length < 10 || intl.length > 15) return null;
+  return { tel: raw.charAt(0) === "+" ? "+" + digits : digits, whatsapp: intl };
+}
+
+/* WhatsApp deep link to the saved family number, or null if invalid.
+ * The message is only sent if the user taps the link and confirms in
+ * WhatsApp; the app itself sends nothing. */
+function whatsappLink(input, message) {
+  var phone = normalizePhone(input);
+  if (!phone) return null;
+  return "https://wa.me/" + phone.whatsapp +
+    "?text=" + encodeURIComponent(String(message || ""));
+}
+
 var api = {
   EMERGENCY_PHRASES: EMERGENCY_PHRASES,
   URGENT_PHRASES: URGENT_PHRASES,
@@ -329,7 +359,9 @@ var api = {
   nextMedicine: nextMedicine,
   spokenSummary: spokenSummary,
   takenMarksLast7Days: takenMarksLast7Days,
-  doctorSummary: doctorSummary
+  doctorSummary: doctorSummary,
+  normalizePhone: normalizePhone,
+  whatsappLink: whatsappLink
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = api;

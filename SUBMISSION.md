@@ -4,15 +4,16 @@ Team: solo, Dev Notex.
 Track: AI for Social Good (healthcare accessibility focus), overall eligible.
 Deadline: 27 Dec 2026, 12:00 pm EST, which is 27 Dec 2026, 22:00 PKT.
 Winners: 4 Jan 2027, 01:00 PKT.
-Judging: Impact and Problem 30, Technical Execution 30, Innovation 20,
-Presentation 20.
+Judging (official rules): five equally weighted criteria - Real-World
+Impact, Technical Implementation & AI Use, Innovation & Creativity,
+Execution & Completeness, Presentation & Communication.
 
 Links (verified by fetch on 24 Dec 2026, except where noted):
 - Live demo: https://devv66.github.io/sehatsathi/
 - Public repository: https://github.com/Devv66/sehatsathi
 - Devpost: https://devpost.com/software/sehatsathi-3q1l4i
-- Video: https://youtu.be/q66G9ED1hSs (embedded on the Devpost page;
-  local file sehatsathi-demo.mp4 is 2 min 50 s, inside the 2-5 minute rule)
+- Video: https://youtu.be/vAuSxk6GMNU (rule: 3 minutes or less;
+  local master sehatsathi-demo.mp4 is 170 s)
 
 ## Devpost text (paste-ready, replaces the current thin write-up)
 
@@ -67,10 +68,11 @@ stopping) still warns. When in doubt, it tells the user to get human help.
 
 ### Testing
 
-25 automated Node tests passing (safety check in English and Roman Urdu,
+28 automated Node tests passing (safety check in English and Roman Urdu,
 false-alarm and negation cases, validation including impossible dates,
-status boundaries, spoken summary, doctor summary, and clearing a safety
-warning when its note is deleted). These are author-run
+status boundaries, spoken summary, doctor summary, clearing a safety
+warning when its note is deleted, family phone validation, the WhatsApp
+emergency link, and bleeding/palpitation variants). These are author-run
 unit tests on synthetic inputs, not a clinical evaluation; no real
 patients were involved, and no older or low-vision user has tested it yet.
 

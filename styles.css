@@ -255,6 +255,11 @@ body.high-contrast .badge.taken { border-color: #ffd60a; }
   padding: 24px; margin: 20px 0;
   font-weight: bold; font-size: 1.22em; line-height: 1.5;
 }
+.safety-wa {
+  display: inline-flex; align-items: center; min-height: 68px;
+  margin-top: 16px; padding: 12px 28px; border-radius: 14px;
+  background: var(--ink, #123); color: #fff; text-decoration: none;
+}
 .safety.emergency {
   border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text);
 }
